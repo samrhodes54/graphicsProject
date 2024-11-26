@@ -36,20 +36,4 @@ int main(int argc, char **argv)
 
     app.start();
 
-    // bool running = true;
-    // while (running) {
-    //     std::cout << "ttteeeessstt" << std::endl;
-    //     std::cin >> obj;
-    //     std::string obj_file = "objFiles/" + obj + ".obj";
-    //     std::cout << "ttteeeessstt" << std::endl;
-
-    //     if (!reader.ParseFromFile(obj_file)) {
-    //         if (!reader.Error().empty()) {
-    //             std::cerr << "Error: " << reader.Error() << std::endl;
-    //         }
-    //         return EXIT_FAILURE;
-    //     }
-    //     app.initialize();
-    //     app.start();
-    // }
 }
