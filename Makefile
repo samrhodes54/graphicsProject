@@ -6,8 +6,8 @@
 # 
 #
 SRC = ./
-TARGET = workshop1
-BUILD_DIR = ./
+TARGET = ../workshop1
+BUILD_DIR = ./build
 
 # All source files (they can be listed explicitly if needed)
 # Add $(wildcard $(SRC)/dir1/*.cpp) to add another subdirectory

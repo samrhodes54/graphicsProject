@@ -18,7 +18,7 @@ int main(int argc, char **argv)
 {
     std::string obj;
     std::cin >> obj;
-    std::string obj_file = "objFiles/" + obj;
+    std::string obj_file = "objFiles/" + obj + ".obj";
 
     tinyobj::ObjReader reader;
     if (!reader.ParseFromFile(obj_file)) {
