@@ -25,6 +25,7 @@ public:
     void printMatrix(Mat4x4 matrix);
     void passReader(tinyobj::ObjReader& objReaderInput);
     void switchFile();
+    void resetMatrix(Mat4x4& matrix);
 
 private:
     Mat4x4 matModel = { 1.0, 0.0, 0.0, 0.0,
@@ -43,7 +44,7 @@ private:
                         0.0, 1.0, 0.0, 0.0,
                         0.0, 0.0, 1.0, 0.0,
                         0.0, 0.0, 0.0, 1.0};
-    Mat4x4 tempRotMat = {   1.0, 0.0, 0.0, 0.0,
+    Mat4x4 tempRotMat = {1.0, 0.0, 0.0, 0.0,
                         0.0, 1.0, 0.0, 0.0,
                         0.0, 0.0, 1.0, 0.0,
                         0.0, 0.0, 0.0, 1.0};

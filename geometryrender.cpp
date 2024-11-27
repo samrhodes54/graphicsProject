@@ -75,7 +75,6 @@ void GeometryRender::loadGeometry(void)
 
     normalize();
 
-
     glUseProgram(program);
     glBindVertexArray(vao);
 
@@ -101,8 +100,7 @@ void GeometryRender::loadGeometry(void)
 }
 
 // Check if any error has been reported from the shader
-void GeometryRender::debugShader(void) const
-{
+void GeometryRender::debugShader(void) const {
     GLint  logSize;
     glGetProgramiv( program, GL_INFO_LOG_LENGTH, &logSize );
     if (logSize > 0) {
@@ -115,8 +113,7 @@ void GeometryRender::debugShader(void) const
 }
 
 // Render object
-void GeometryRender::display()
-{
+void GeometryRender::display() {
     glUseProgram(program);
     glBindVertexArray(vao);
 
@@ -134,8 +131,7 @@ void GeometryRender::display()
 
 }
 
-void GeometryRender::updateMatrix(float x, float y, float angleX, float angleY, float scalar) 
-{
+void GeometryRender::updateMatrix(float x, float y, float angleX, float angleY, float scalar) {
     glUseProgram(program);
 
     // add the value to each of the translation spots
@@ -192,8 +188,7 @@ void GeometryRender::updateMatrix(float x, float y, float angleX, float angleY, 
     
 }
 
-void GeometryRender::multiplyMatrices(Mat4x4 mat1, Mat4x4 mat2, Mat4x4& result) 
-{
+void GeometryRender::multiplyMatrices(Mat4x4 mat1, Mat4x4 mat2, Mat4x4& result) {
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
             result[i*4+j] = 0.0f;
@@ -242,33 +237,42 @@ void GeometryRender::switchFile() {
         return;
     }
 
+    resetMatrix(matModel);
+    resetMatrix(tempMat);
+    resetMatrix(transMat);
+    resetMatrix(rotMat);
+    resetMatrix(tempRotMat);
+    resetMatrix(scalMat);
+
+// , tempMat, transMat, rotMat, tempRotMat, scalMat 
     loadGeometry();
+    updateMatrix(0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     display();
 }
 
 void GeometryRender::normalize() {
     
-    // float xMin = vertices[0].x;
-    // float xMax = vertices[0].x;
-    // float yMin = vertices[1].y;
-    // float yMax = vertices[1].y;
-    // float zMin = vertices[2].z;
-    // float zMax = vertices[2].z;
+    float xMin = vertices[0].values[0];
+    float xMax = vertices[0].values[0];
+    float yMin = vertices[0].values[1];
+    float yMax = vertices[0].values[1];
+    float zMin = vertices[0].values[2];
+    float zMax = vertices[0].values[2];
 
-    // for (size_t i = 0; i < vertices.size(); ++i) {
-    //     if (vertices[i].x < xMin)
-    //         xMin = vertices[i].x;
-    //     if (vertices[i].x > xMax)
-    //         xMax = vertices[i].x;
-    //     if (vertices[i+1].y < yMin)
-    //         yMin = vertices[i+1].y;
-    //     if (vertices[i+1].y > yMax)
-    //         yMax = vertices[i+1].y;
-    //     if (vertices[i+2].z < zMin)
-    //         zMin = vertices[i+2].z;
-    //     if (vertices[i+2].z > zMax)
-    //         zMax = vertices[i+2].z;
-    // }
+    for (size_t i = 0; i < vertices.size(); i++) {
+        if (vertices[i].values[0] < xMin)
+            xMin = vertices[i].values[0];
+        if (vertices[i].values[0] > xMax)
+            xMax = vertices[i].values[0];
+        if (vertices[i].values[1] < yMin)
+            yMin = vertices[i].values[1];
+        if (vertices[i].values[1] > yMax)
+            yMax = vertices[i].values[1];
+        if (vertices[i].values[2] < zMin)
+            zMin = vertices[i].values[2];
+        if (vertices[i].values[2] > zMax)
+            zMax = vertices[i].values[2];
+    }
 
     // std::cout << xMin << std::endl;
     // std::cout << xMax << std::endl;
@@ -277,5 +281,37 @@ void GeometryRender::normalize() {
     // std::cout << zMax << std::endl;
     // std::cout << zMin << std::endl;
 
-    //std::cout << vertices[0].x << std::endl;
+    float xCenter = (xMin + xMax) / 2;
+    float yCenter = (yMin + yMax) / 2;
+    float zCenter = (zMin + zMax) / 2;
+    
+    for (size_t i = 0; i < vertices.size(); i++) {
+        vertices[i].values[0] -= xCenter;
+        vertices[i].values[1] -= yCenter;
+        vertices[i].values[2] -= zCenter;
+    }
+
+    float xRange = xMax - xMin;
+    float yRange = yMax - yMin;
+    float zRange = zMax - zMin;
+
+    float max = xRange;
+    
+    if (yRange > max)
+        max = yRange;
+    if (zRange > max)
+        max = zRange;
+
+    for (size_t i = 0; i < vertices.size(); ++i) {
+        vertices[i].values[0] /= max;
+        vertices[i].values[1] /= max;
+        vertices[i].values[2] /= max;
+    }
+}
+
+void GeometryRender::resetMatrix(Mat4x4& matrix) {
+    matrix[0] = 1.0; matrix[1] = 0.0; matrix[2] = 0.0; matrix[3] = 0.0;
+    matrix[4] = 0.0; matrix[5] = 1.0; matrix[6] = 0.0; matrix[7] = 0.0;
+    matrix[8] = 0.0; matrix[9] = 0.0; matrix[10] = 1.0; matrix[11] = 0.0;
+    matrix[12] = 0.0; matrix[13] = 0.0; matrix[14] = 0.0; matrix[15] = 1.0;
 }
