@@ -57,10 +57,6 @@ class glfwCallbackManager
             else if (key == GLFW_KEY_RIGHT) {
                 app->updateMatrix(0.0f, 0.0f, 0.0f, -10.0f, 1.0f);
             }
-            else if (key == GLFW_KEY_O) {
-                app->switchFile();
-            }
-
         }
     }
 

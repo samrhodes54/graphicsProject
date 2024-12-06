@@ -24,7 +24,7 @@ public:
     virtual void display() override;
     void printMatrix(Mat4x4 matrix);
     void passReader(tinyobj::ObjReader& objReaderInput);
-    void switchFile();
+    void switchFile(std::string newFile);
     void resetMatrix(Mat4x4& matrix);
 
 private:

@@ -222,12 +222,9 @@ void GeometryRender::passReader(tinyobj::ObjReader& objReaderInput) {
 
 }
 
-void GeometryRender::switchFile() {
-    std::cout << "ENTER OBJ FILE" << std::endl;
+void GeometryRender::switchFile(std::string newFile) {
     
-    std::string newFile;
-    std::cin >> newFile;
-    std::string obj_file = "objFiles/" + newFile + ".obj";
+    std::string obj_file = "objFiles/" + newFile;
 
     reader = tinyobj::ObjReader();  
     if (!reader.ParseFromFile(obj_file)) {
