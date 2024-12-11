@@ -51,4 +51,13 @@ private:
     GLFWwindow* glfwWindow;
     int windowWidth = 0;
     int windowHeight = 0;
+
+    std::string objFileName;
+    std::string objFilePath;
+
+    float fov = 60.0f;
+    float farplane = 500.0f;
+    float top = 1.0f;
+    float obliqueScale = 0.0f;
+    float obliqueAngleRad = pi_f/4.0f;
 };

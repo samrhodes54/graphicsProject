@@ -274,18 +274,6 @@ OpenGLWindow::DrawGui()
 {
     IM_ASSERT(ImGui::GetCurrentContext() != NULL && "Missing dear imgui context.");
 
-    // Change these variables to be class variables instead of static
-    // and delete the static declarations below
-    static string objFileName;
-    static string objFilePath;
-
-    static float fov = 60.0f;
-    static float farplane = 500.0f;
-    static float top = 1.0f;
-    static float obliqueScale = 0.0f;
-    static float obliqueAngleRad = pi_f/4.0f;
-    // ...until here
-
     static ImGuiSliderFlags flags = ImGuiSliderFlags_AlwaysClamp;
     static ImGuiFileDialog fileDialog;
     
