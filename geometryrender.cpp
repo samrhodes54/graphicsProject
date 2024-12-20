@@ -43,6 +43,13 @@ void GeometryRender::initialize()
     locModel = glGetUniformLocation(program,"M");
     glUniformMatrix4fv(locModel, 1, GL_TRUE, matModel);
 
+    locModel = glGetUniformLocation(program,"P");
+    glUniformMatrix4fv(locModel, 1, GL_TRUE, projectionMat);
+
+    locModel = glGetUniformLocation(program,"V");
+    glUniformMatrix4fv(locModel, 1, GL_TRUE, glm::value_ptr(viewMat));
+
+
     glUseProgram(0);
 
     loadGeometry();
@@ -77,6 +84,9 @@ void GeometryRender::loadGeometry(void)
 
     glUseProgram(program);
     glBindVertexArray(vao);
+
+    updateViewMat(0.0, 0.0, 0.0, 0.0, 0.0);
+    calcProjectionMatrix(45.0f, 100.0f);
 
     glBindBuffer(GL_ARRAY_BUFFER, vBuffer);
     glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vec3), vertices.data(), GL_STATIC_DRAW);
@@ -241,7 +251,7 @@ void GeometryRender::switchFile(std::string newFile) {
     resetMatrix(tempRotMat);
     resetMatrix(scalMat);
 
-// , tempMat, transMat, rotMat, tempRotMat, scalMat 
+
     loadGeometry();
     updateMatrix(0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     display();
@@ -312,3 +322,101 @@ void GeometryRender::resetMatrix(Mat4x4& matrix) {
     matrix[8] = 0.0; matrix[9] = 0.0; matrix[10] = 1.0; matrix[11] = 0.0;
     matrix[12] = 0.0; matrix[13] = 0.0; matrix[14] = 0.0; matrix[15] = 1.0;
 }
+
+void GeometryRender::updateViewMat(float changeX, float changeY, float changeZ, float changeXRot, float changeYRot) {
+    glUseProgram(program);
+
+    // cameraPosition.x += changeX;
+    // cameraPosition.y += changeY;
+    // cameraPosition.z += changeZ;
+
+    theta += changeX * 2;  // Horizontal rotation (around Y-axis)
+    phi += changeY * 2;    // Vertical rotation (around X-axis)
+    radius += changeZ;
+
+    // Ensure phi stays within bounds to prevent the camera from flipping over
+    phi = glm::clamp(phi, 0.0f, 175.0f);  // Limit the vertical angle
+
+    // Convert spherical coordinates (theta, phi, radius) to Cartesian coordinates (cameraPosition)
+    cameraPosition.x = pRef.x + radius * sin(glm::radians(phi)) * cos(glm::radians(theta));
+    cameraPosition.y = pRef.y + radius * cos(glm::radians(phi)); // Height is based on phi
+    cameraPosition.z = pRef.z + radius * sin(glm::radians(phi)) * sin(glm::radians(theta));
+    
+    glm::mat4 viewMat = glm::lookAt(cameraPosition, pRef, vUp);
+
+   
+    // // Pass the view matrix to the shader
+    GLuint locModel = glGetUniformLocation(program, "V");
+    glUniformMatrix4fv(locModel, 1, GL_FALSE, glm::value_ptr(viewMat));
+
+    glUseProgram(0);
+}
+
+void GeometryRender::calcProjectionMatrix(float fov, float farPlane) {
+    glUseProgram(program);
+
+    // Calculate aspect ratio (screenWidth / screenHeight)
+    float aspectRatio = 4/3;//(float)screenWidth / (float)screenHeight;
+
+    // Define other projection parameters (FOV, near/far planes)
+    // float fov = 45.0f;        // Field of view (in degrees)
+    float nearPlane = 0.1f;   // Near clipping plane
+    // float farPlane = 100.0f;  // Far clipping plane
+
+    // Create the projection matrix using glm::perspective
+    glm::mat4 projection = glm::perspective(glm::radians(fov), aspectRatio, nearPlane, farPlane);
+
+    // Pass the projection matrix to the shader
+    GLuint locProjection = glGetUniformLocation(program, "P");
+    glUniformMatrix4fv(locProjection, 1, GL_FALSE, glm::value_ptr(projection));
+
+    glUseProgram(0);
+}
+
+
+
+// void GeometryRender::updateViewMat(float changeX, float changeY, float changeZ, float changeXRot, float changeYRot) {
+    // glUseProgram(program);
+
+    // // Update spherical coordinates based on input
+    // theta += changeX;  // Horizontal rotation (right-left)
+    // phi += changeY;    // Vertical rotation (up-down)
+
+    // // Ensure phi stays within bounds to avoid flipping the camera
+    // phi = glm::clamp(phi, 5.0f, 175.0f);
+
+    // // Convert spherical coordinates to Cartesian coordinates
+    // cameraPosition.x = pRef.x + radius * sin(glm::radians(phi)) * cos(glm::radians(theta));
+    // cameraPosition.y = pRef.y + radius * cos(glm::radians(phi));
+    // cameraPosition.z = pRef.z + radius * sin(glm::radians(phi)) * sin(glm::radians(theta));
+
+    // // Recalculate the view matrix
+    // glm::mat4 viewMat = glm::lookAt(cameraPosition, pRef, vUp);
+
+    // // Pass the view matrix to the shader
+    // GLuint locModel = glGetUniformLocation(program, "V");
+    // glUniformMatrix4fv(locModel, 1, GL_FALSE, glm::value_ptr(viewMat));
+
+    // glUseProgram(0);
+// }
+
+// void GeometryRender::calcProjectionMatrix(float fov, float farPlane) {
+//     glUseProgram(program);
+
+//     // Calculate aspect ratio (screenWidth / screenHeight)
+//     float aspectRatio = 4/3;//(float)screenWidth / (float)screenHeight;
+
+//     // Define other projection parameters (FOV, near/far planes)
+//     // float fov = 45.0f;        // Field of view (in degrees)
+//     float nearPlane = 0.1f;   // Near clipping plane
+//     // float farPlane = 100.0f;  // Far clipping plane
+
+//     // Create the projection matrix using glm::perspective
+//     glm::mat4 projection = glm::perspective(glm::radians(fov), aspectRatio, nearPlane, farPlane);
+
+//     // Pass the projection matrix to the shader
+//     GLuint locProjection = glGetUniformLocation(program, "P");
+//     glUniformMatrix4fv(locProjection, 1, GL_FALSE, glm::value_ptr(projection));
+
+//     glUseProgram(0);
+// }

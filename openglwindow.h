@@ -29,6 +29,7 @@ public:
     virtual void resizeCallback(GLFWwindow* window, int width, int height);
     virtual void updateMatrix(float x, float y, float angleX, float angleY, float scalar) = 0;
     virtual void switchFile(std::string newFile) = 0;
+    virtual void updateViewMat(float x, float y, float z, float changeXRot, float changeYRot) = 0;
     //virtual void rotate()
 
     void start();

@@ -23,6 +23,15 @@ public:
 
 struct Vec3 {
     float values[3];
+    void changeX(float value) {
+        values[0] += value;
+    }
+    void changeY(float value) {
+        values[1] += value;
+    }
+    void changeZ(float value) {
+        values[2] += value;
+    }
 public:
     Vec3 (const float x, const float y, const float z){ this->values[0] = x; this->values[1] = y; this->values[2] = z;}
 };
