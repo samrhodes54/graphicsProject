@@ -15,7 +15,7 @@ class glfwCallbackManager
     static float lastY;
     static float yaw;
     static float pitch;
-    static bool firstMouse;
+    static bool firstMouseLoop;
     
     static OpenGLWindow* app;
 
@@ -31,53 +31,24 @@ class glfwCallbackManager
             app->resizeCallback(window,width,height);
     }
 
-    // static void mouseButtonCallback(GLFWwindow* window, int button, int action, int mods)
-    // {
-    //     if (button == GLFW_MOUSE_BUTTON_LEFT)
-    //     {
-    //         if (action == GLFW_PRESS)
-    //         {
-    //             isMousePressed = true;
-    //         }
-    //         else if (action == GLFW_RELEASE)
-    //         {
-    //             isMousePressed = false;
-    //         }
-    //     }
-    // }
-
-    // // Mouse Position Callback
-    // static void mouseCallback(GLFWwindow* window, double xpos, double ypos)
-    // {
-    //     if (firstMouse)
-    //     {
-    //         lastX = xpos;
-    //         lastY = ypos;
-    //         firstMouse = false;
-    //     }
-
-    //     if (isMousePressed)  // Only rotate when the mouse button is pressed
-    //     {
-    //         float xoffset = xpos - lastX;
-    //         float yoffset = lastY - ypos; // Inverted since y-coordinates range from bottom to top
-    //         lastX = xpos;
-    //         lastY = ypos;
-
-    //         float sensitivity = 0.1f;  // Sensitivity of the mouse movement
-    //         xoffset *= sensitivity;
-    //         yoffset *= sensitivity;
-
-    //         yaw -= xoffset;
-    //         pitch += yoffset;
-
-    //         // Constrain pitch to prevent flipping
-    //         if (pitch > 89.0f) pitch = 89.0f;
-    //         if (pitch < -89.0f) pitch = -89.0f;
-
-    //         // Update the camera's view matrix based on the yaw and pitch
-    //         app->updateViewMat(0.0f, 0.0f, 0.0f, pitch, yaw);
-    //     }
-    // }
+    static void mouseButtonCallback(GLFWwindow* window, int button, int action, int mods)
+    {
+        ImGuiIO& io = ImGui::GetIO();
+        io.AddMouseButtonEvent(button, action == GLFW_PRESS);
+        if (button == GLFW_MOUSE_BUTTON_RIGHT)
+        {
+            if (action == GLFW_PRESS)
+            {
+                isMousePressed = true;
+                std::cout << "pressed" << std::endl;
+            }
+            else if (action == GLFW_RELEASE)
+            {
+                isMousePressed = false;
+                std::cout << "released" << std::endl;
+            }
+        }
+    }
 
     static void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
     {
@@ -112,24 +83,72 @@ class glfwCallbackManager
             else if (key == GLFW_KEY_RIGHT) {
                 app->updateMatrix(0.0f, 0.0f, 0.0f, -10.0f, 1.0f);
             }
-            else if (key == GLFW_KEY_Q) {
-                app->updateViewMat(0.0, -1.0, 0.0, 0.0, 0.0);
-            }
-            else if (key == GLFW_KEY_E) {
-                app->updateViewMat(0.0, 1.0, 0.0, 0.0, 0.0);
-            }
+            // else if (key == GLFW_KEY_Q) {
+            //     app->updateViewMat(0.0, 0.05, 0.0);
+            // }
+            // else if (key == GLFW_KEY_E) {
+            //     app->updateViewMat(0.0, -0.05, 0.0);
+            // }
             else if (key == GLFW_KEY_W) {
-                app->updateViewMat(0.0, 0.0, -0.1, 0.0, 0.0);
+                app->translateCamera("W");
+                std::cout << "w pressed" << std::endl;
+                // app->updateViewMat(0.0, 0.0, -0.05);
             }
             else if (key == GLFW_KEY_A) {
-                app->updateViewMat(-1.0, 0.0, 0.0, 0.0, 0.0);
+                app->translateCamera("A");
+                // app->updateViewMat(-0.05, 0.0, 0.0);
             }
             else if (key == GLFW_KEY_S) {
-                app->updateViewMat(0.0, 0.0, 0.1, 0.0, 0.0);
+                app->translateCamera("S");
+                std::cout << "s pressed" << std::endl;
+                // app->updateViewMat(0.0, 0.0, 0.05);
             }
-            else if (key == GLFW_KEY_D) {
-                app->updateViewMat(1.0, 0.0, 0.0, 0.0, 0.0);
+            // else if (key == GLFW_KEY_D) {
+            //     app->updateViewMat(0.05, 0.0, 0.0);
+            // }
+            else if (key == GLFW_KEY_ESCAPE) {
+                glfwSetWindowShouldClose(window, GL_TRUE);
             }
+        }
+    }
+
+    static void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
+
+        ImGuiIO& io = ImGui::GetIO();
+        io.AddMousePosEvent((float)xpos, (float)ypos);
+
+        if (firstMouseLoop)
+        {
+            lastX = xpos;
+            lastY = ypos;
+            firstMouseLoop = false;
+        }
+
+        if (isMousePressed) {
+            float xoffset = xpos - lastX;
+            float yoffset = lastY - ypos; // reversed since y-coordinates range from bottom to top
+            lastX = xpos;
+            lastY = ypos;
+
+            const float sensitivity = 0.1f;
+            xoffset *= sensitivity;
+            yoffset *= sensitivity;
+
+            yaw += xoffset;
+            pitch += yoffset;
+
+            if(pitch > 89.0f)
+                pitch =  89.0f;
+            if(pitch < -89.0f)
+                pitch = -89.0f;
+            
+            glm::vec3 direction;
+            direction.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+            direction.y = sin(glm::radians(pitch));
+            direction.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+            direction = glm::normalize(direction);
+
+            app->updateCamera(direction);
         }
     }
 
@@ -141,8 +160,8 @@ public:
         glfwSetErrorCallback(errorCallback);
         glfwSetFramebufferSizeCallback(app->window() , resizeCallback);
         glfwSetKeyCallback(app->window(), keyCallback);
-        // glfwSetMouseButtonCallback(app->window(), mouseButtonCallback);
-        // glfwSetCursorPosCallback(app->window(), mouseCallback);
+        glfwSetMouseButtonCallback(app->window(), mouseButtonCallback);
+        glfwSetCursorPosCallback(app->window(), mouse_callback);  
     }
 };
 
@@ -151,4 +170,4 @@ float glfwCallbackManager::lastX = 0.0f;
 float glfwCallbackManager::lastY = 0.0f;
 float glfwCallbackManager::yaw = 0.0f;
 float glfwCallbackManager::pitch = 0.0f;
-bool glfwCallbackManager::firstMouse = true;
+bool glfwCallbackManager::firstMouseLoop = true;

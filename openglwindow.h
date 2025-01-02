@@ -10,6 +10,9 @@
 #include "ImGuiFileDialog.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
+#include "glm/glm.hpp"
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
@@ -29,7 +32,11 @@ public:
     virtual void resizeCallback(GLFWwindow* window, int width, int height);
     virtual void updateMatrix(float x, float y, float angleX, float angleY, float scalar) = 0;
     virtual void switchFile(std::string newFile) = 0;
-    virtual void updateViewMat(float x, float y, float z, float changeXRot, float changeYRot) = 0;
+    virtual void updateViewMat(float x, float y, float z) = 0;
+    virtual void updateCamera(glm::vec3 direction) = 0;
+    virtual void translateCamera(std::string charInput) = 0;
+    virtual void calcProjectionMatrix() = 0;
+    //virtual void updateCamera(float changeXRot, float changeYRot);
     //virtual void rotate()
 
     void start();
@@ -41,11 +48,18 @@ protected:
     bool checkOpenGLError() const;
     int width() const;
     int height() const;
+    int proj_current_idx = 0;
 
     std::string readShaderSource(const std::string shaderFile) const;
     GLuint initProgram(const std::string vShaderFile, const std::string fShaderFile) const;
 
     void reshape(const int width, const int height) const;
+
+    float fov = 60.0f;
+    float farplane = 500.0f;
+    float top = 1.0f;
+    float obliqueScale = 0.0f;
+    float obliqueAngleRad = pi_f/4.0f;
 
 private:
     void DrawGui();
@@ -56,9 +70,5 @@ private:
     std::string objFileName;
     std::string objFilePath;
 
-    float fov = 60.0f;
-    float farplane = 500.0f;
-    float top = 1.0f;
-    float obliqueScale = 0.0f;
-    float obliqueAngleRad = pi_f/4.0f;
+    
 };

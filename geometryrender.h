@@ -13,6 +13,7 @@
 #include "glm/glm.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <glm/gtx/string_cast.hpp>
 
 typedef float Mat4x4[16];
 
@@ -55,16 +56,9 @@ private:
                         0.0, 1.0, 0.0, 0.0,
                         0.0, 0.0, 1.0, 0.0,
                         0.0, 0.0, 0.0, 1.0};              
-    Mat4x4 projectionMat = {  1.0, 0.0, 0.0, 0.0,
-                        0.0, 1.0, 0.0, 0.0,
-                        0.0, 0.0, 1.0, 0.0,
-                        0.0, 0.0, 0.0, 1.0}; 
-    // Mat4x4 viewMat = {  1.0, 0.0, 0.0, 0.0,
-    //                     0.0, 1.0, 0.0, 0.0,
-    //                     0.0, 0.0, 1.0, 0.0,
-    //                     0.0, 0.0, 0.0, 1.0}; 
 
     glm::mat4 viewMat = glm::mat4(1.0f);
+    glm::mat4 projectionMat = glm::mat4(1.0f);
 
     GLuint program;
     tinyobj::ObjReader reader;
@@ -73,11 +67,8 @@ private:
     glm::vec3 cameraPosition = glm::vec3(0.0f, 0.0f, 2.0f);
     glm::vec3 pRef = glm::vec3(0.0f, 0.0f, 0.0f);
     glm::vec3 vUp = glm::vec3(0.0f, 1.0f, 0.0f);
-    float theta = 90.0f;  // Horizontal rotation angle (around Y-axis)
-    float phi = 90.0f;   // Vertical rotation angle (around X-axis)
-    float radius = 2.0f;
-    // Vec3 pRef;
-    // Vec3 vUp;
+    float yaw = -90.0f;
+    float pitch = 0.0f;
 
     // OpenGL buffers
     GLuint vao;
@@ -101,7 +92,12 @@ private:
 
     void normalize();
 
-    void updateViewMat(float x, float y, float z, float changeXRot, float changeYRot);
+    void updateViewMat(float x, float y, float z);
 
-    void calcProjectionMatrix(float fov, float farPlane);
+    void updateCamera(glm::vec3 direction);
+
+    void calcProjectionMatrix();
+
+    void translateCamera(std::string charInput);
+
 };
