@@ -14,6 +14,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtx/string_cast.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
 typedef float Mat4x4[16];
 
@@ -60,12 +61,14 @@ private:
     glm::mat4 viewMat = glm::mat4(1.0f);
     glm::mat4 projectionMat = glm::mat4(1.0f);
 
+    int currentProjection = 0;
+
     GLuint program;
     tinyobj::ObjReader reader;
 
     // camera variables
     glm::vec3 cameraPosition = glm::vec3(0.0f, 0.0f, 2.0f);
-    glm::vec3 pRef = glm::vec3(0.0f, 0.0f, 0.0f);
+    glm::vec3 pRef = glm::vec3(0.0f, 0.0f, -1.0f);
     glm::vec3 vUp = glm::vec3(0.0f, 1.0f, 0.0f);
     float yaw = -90.0f;
     float pitch = 0.0f;
@@ -99,5 +102,7 @@ private:
     void calcProjectionMatrix();
 
     void translateCamera(std::string charInput);
+
+    void resetCamera();
 
 };

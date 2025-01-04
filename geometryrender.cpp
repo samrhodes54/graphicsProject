@@ -154,7 +154,7 @@ void GeometryRender::display() {
     GLuint locView = glGetUniformLocation(program, "V");
     glUniformMatrix4fv(locView, 1, GL_TRUE, glm::value_ptr(glm::transpose(glm::lookAt(
         cameraPosition, // Camera position
-        pRef, // Target position
+        cameraPosition + pRef, // Target position
         vUp   // Up vector
     ))));
 
@@ -383,6 +383,11 @@ void GeometryRender::calcProjectionMatrix() {
     float aspectRatio = width()/height();
     float nearPlane = 0.1f;   // Near clipping plane
 
+    if (proj_current_idx != currentProjection) {
+        resetCamera();
+        currentProjection = proj_current_idx;
+    }
+
 
     if (proj_current_idx == 0) {
         // Create the projection matrix using glm::perspective
@@ -390,8 +395,15 @@ void GeometryRender::calcProjectionMatrix() {
     }
 
     else {
-        
+        projectionMat = glm::ortho(-1.0f, 1.0f, -top, top, -farplane, farplane);
 
+        float shearValue = obliqueScale * (1.0f/tan(obliqueAngleRad));
+        glm::mat4 shearMatrix = glm::mat4(1.0f);
+
+        shearMatrix[2][0] = shearValue;
+        shearMatrix[2][1] = shearValue;
+
+        projectionMat = projectionMat * shearMatrix;
     }
 
     // Pass the projection matrix to the shader
@@ -418,28 +430,45 @@ void GeometryRender::updateCamera(glm::vec3 direction) {
 }
 
 void GeometryRender::translateCamera(std::string charInput) {
-    // float camSpeed = 0.1f;
-    // if (charInput == "W") {
+    float camSpeed = 0.03f;
+    if (charInput == "W") {
     //     std::cout << "w pressed" << std::endl;
     //     std::cout << cameraPosition.z << std::endl;
     //     std::cout << pRef.x << std::endl;
     //     std::cout << pRef.y << std::endl;
     //     std::cout << pRef.z << std::endl;
-    //     cameraPosition += camSpeed * pRef;
+        cameraPosition += camSpeed * pRef;
     //     std::cout << cameraPosition.z << std::endl;
     //     std::cout << std::endl;
     //     std::cout << pRef.x << std::endl;
     //     std::cout << pRef.y << std::endl;
     //     std::cout << pRef.z << std::endl;
-    // }
-    // else if (charInput == "W") {
-    //     cameraPosition -= camSpeed * pRef;
-    // }
-    // else if (charInput == "A"){
-    //     // move camera left
-    //     cameraPosition -= camSpeed * glm::normalize(glm::cross(pRef, vUp));
-    //     std::cout << "pressed A" << std::endl;
-    // }
-    
+    }
+    else if (charInput == "S") {
+        cameraPosition -= camSpeed * pRef;
+    }
+    else if (charInput == "A"){
+        // move camera left
+        cameraPosition -= camSpeed * glm::normalize(glm::cross(pRef, vUp));
+    }
+    else if (charInput == "D"){
+        // move camera left
+        cameraPosition += camSpeed * glm::normalize(glm::cross(pRef, vUp));
+    }    
+    else if (charInput == "Q"){
+        // move camera up
+        cameraPosition += camSpeed * vUp;
+    } else if (charInput == "E"){
+        // move camera down
+        cameraPosition -= camSpeed * vUp;
+    }
+
+}
+
+
+void GeometryRender::resetCamera() {
+    cameraPosition = glm::vec3(0.0f, 0.0f, 2.0f);
+    pRef = glm::vec3(0.0f, 0.0f, -1.0f);
+    vUp = glm::vec3(0.0f, 1.0f, 0.0f);
 
 }

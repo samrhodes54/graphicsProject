@@ -36,8 +36,9 @@ public:
     virtual void updateCamera(glm::vec3 direction) = 0;
     virtual void translateCamera(std::string charInput) = 0;
     virtual void calcProjectionMatrix() = 0;
-    //virtual void updateCamera(float changeXRot, float changeYRot);
-    //virtual void rotate()
+    virtual void mouseButtonCallback(GLFWwindow* window, int button, int action, int mods);
+    virtual void mouse_callback(GLFWwindow* window, double xpos, double ypos);
+    virtual void resetCamera() = 0;
 
     void start();
     virtual void initialize() = 0;
@@ -70,5 +71,10 @@ private:
     std::string objFileName;
     std::string objFilePath;
 
-    
+    bool isMousePressed = false;
+    bool firstMouseLoop = true;
+    float lastX = 0.0f;
+    float lastY = 0.0f;
+    float yaw = 0.0f;
+    float pitch = 0.0f;
 };
