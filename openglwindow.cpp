@@ -269,50 +269,50 @@ void OpenGLWindow::displayNow()
     display();
 }
 
-void
-OpenGLWindow::DrawGui()
-{
-    IM_ASSERT(ImGui::GetCurrentContext() != NULL && "Missing dear imgui context.");
+// void
+// OpenGLWindow::DrawGui()
+// {
+//     IM_ASSERT(ImGui::GetCurrentContext() != NULL && "Missing dear imgui context.");
 
-    static ImGuiSliderFlags flags = ImGuiSliderFlags_AlwaysClamp;
-    static ImGuiFileDialog fileDialog;
+//     static ImGuiSliderFlags flags = ImGuiSliderFlags_AlwaysClamp;
+//     static ImGuiFileDialog fileDialog;
     
-    ImGui::Begin("3D Studio");
+//     ImGui::Begin("3D Studio");
 
-    if (ImGui::CollapsingHeader("OBJ File")) {
-        ImGui::Text("OBJ file: %s", objFileName.c_str());
-        if (ImGui::Button("Open File"))
-            fileDialog.OpenDialog("ChooseFileDlgKey", "Choose File", ".obj", "./objFiles/");
+//     if (ImGui::CollapsingHeader("OBJ File")) {
+//         ImGui::Text("OBJ file: %s", objFileName.c_str());
+//         if (ImGui::Button("Open File"))
+//             fileDialog.OpenDialog("ChooseFileDlgKey", "Choose File", ".obj", "./objFiles/");
         
-        if (fileDialog.Display("ChooseFileDlgKey")) {
-            if (fileDialog.IsOk() == true) {
-                objFileName = fileDialog.GetCurrentFileName();
-                objFilePath = fileDialog.GetCurrentPath();
-                cout << "OBJ file: " << objFileName << endl << "Path: " << objFilePath << endl;
-                switchFile(objFileName);
-            }
-            fileDialog.Close();
-        }
-    }
+//         if (fileDialog.Display("ChooseFileDlgKey")) {
+//             if (fileDialog.IsOk() == true) {
+//                 objFileName = fileDialog.GetCurrentFileName();
+//                 objFilePath = fileDialog.GetCurrentPath();
+//                 cout << "OBJ file: " << objFileName << endl << "Path: " << objFilePath << endl;
+//                 switchFile(objFileName);
+//             }
+//             fileDialog.Close();
+//         }
+//     }
     
-    if (ImGui::CollapsingHeader("Projection")) {
-        const char* items[] = {"Perspective", "Parallel" };
-        if (ImGui::Combo("projektion", &proj_current_idx, items, IM_ARRAYSIZE(items), IM_ARRAYSIZE(items)));
-        if (proj_current_idx == 0) {
-            ImGui::SliderFloat("Field of view",&fov, 20.0f, 160.0f, "%1.0f", flags);
-            ImGui::SliderFloat("Far",&farplane, 1.0f, 1000.0f, "%1.0f", flags);
-        }
-        if (proj_current_idx == 1) {
-            ImGui::SliderFloat("Top",&top, 1.0f, 100.0f, "%.1f", flags);
-            ImGui::SliderFloat("Far",&farplane, 1.0f, 1000.0f, "%1.0f", flags);
-            ImGui::SliderFloat("Oblique scale",&obliqueScale, 0.0f, 1.0f, "%.1f", flags);
-            ImGui::SliderAngle("Oblique angle",&obliqueAngleRad, 15, 75, "%1.0f", flags);
-        }
-        calcProjectionMatrix();
-    }
+//     if (ImGui::CollapsingHeader("Projection")) {
+//         const char* items[] = {"Perspective", "Parallel" };
+//         if (ImGui::Combo("projektion", &proj_current_idx, items, IM_ARRAYSIZE(items), IM_ARRAYSIZE(items)));
+//         if (proj_current_idx == 0) {
+//             ImGui::SliderFloat("Field of view",&fov, 20.0f, 160.0f, "%1.0f", flags);
+//             ImGui::SliderFloat("Far",&farplane, 1.0f, 1000.0f, "%1.0f", flags);
+//         }
+//         if (proj_current_idx == 1) {
+//             ImGui::SliderFloat("Top",&top, 1.0f, 100.0f, "%.1f", flags);
+//             ImGui::SliderFloat("Far",&farplane, 1.0f, 1000.0f, "%1.0f", flags);
+//             ImGui::SliderFloat("Oblique scale",&obliqueScale, 0.0f, 1.0f, "%.1f", flags);
+//             ImGui::SliderAngle("Oblique angle",&obliqueAngleRad, 15, 75, "%1.0f", flags);
+//         }
+//         calcProjectionMatrix();
+//     }
 
-    ImGui::End();
-}
+//     ImGui::End();
+// }
 
 void OpenGLWindow::mouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
     if (button == GLFW_MOUSE_BUTTON_RIGHT)

@@ -57,10 +57,23 @@ protected:
     void reshape(const int width, const int height) const;
 
     float fov = 60.0f;
-    float farplane = 500.0f;
+    float far = 500.0f;
     float top = 1.0f;
     float obliqueScale = 0.0f;
     float obliqueAngleRad = pi_f/4.0f;
+
+    float lightPos[3] = {0.0f, 0.0f, 0.0f};
+    float lightColor[3] = {1.0f, 1.0f, 1.0f};
+    float ambientColor[3] = {0.2f, 0.2f, 0.2f};
+
+    float materialAmbient[3] = {.5f, .5f, .5f};
+    float materialDiffuse[3] = {.5f, .5f, .5f};
+    float materialSpecular[3] = {.5f, .5f, .5f};
+    float materialShininess = 1.0f;
+
+    std::string textureFileName;
+    std::string textureFilePath;
+    bool textureShow = false;
 
 private:
     void DrawGui();

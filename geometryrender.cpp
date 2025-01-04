@@ -391,11 +391,11 @@ void GeometryRender::calcProjectionMatrix() {
 
     if (proj_current_idx == 0) {
         // Create the projection matrix using glm::perspective
-        projectionMat = glm::perspective(glm::radians(fov), aspectRatio, nearPlane, farplane);
+        projectionMat = glm::perspective(glm::radians(fov), aspectRatio, nearPlane, far);
     }
 
     else {
-        projectionMat = glm::ortho(-1.0f, 1.0f, -top, top, -farplane, farplane);
+        projectionMat = glm::ortho(-1.0f, 1.0f, -top, top, -far, far);
 
         float shearValue = obliqueScale * (1.0f/tan(obliqueAngleRad));
         glm::mat4 shearMatrix = glm::mat4(1.0f);
