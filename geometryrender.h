@@ -63,7 +63,7 @@ private:
 
     int currentProjection = 0;
 
-    GLuint program;
+    
     tinyobj::ObjReader reader;
 
     // camera variables
@@ -72,9 +72,6 @@ private:
     glm::vec3 vUp = glm::vec3(0.0f, 1.0f, 0.0f);
     float yaw = -90.0f;
     float pitch = 0.0f;
-
-    // light variables
-    glm::vec3 lightPosition = glm::vec3(10.0f, 5.0f, 0.0f);
 
     // OpenGL buffers
     GLuint vao;

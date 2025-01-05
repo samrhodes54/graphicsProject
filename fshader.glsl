@@ -1,15 +1,42 @@
 #version 330
 
-in vec3 fN; // interpolated normal
-in vec3 fE; // direction to viewer
-in vec3 fL; // direction to light
+in vec3 FragPos;
+in vec3 Normal;
+uniform vec3 LightPosition;
+uniform vec3 CameraPosition;
 
 out vec4  fColor;
+
+uniform vec3 materialAmbient;
+uniform vec3 materialDiffuse;
+uniform vec3 materialSpecular;
+uniform float materialShininess;
 
 void
 main()
 {
-    //fColor = ambient + diffuse + specular;
-    //fColor.a = 1.0;
-    fColor = vec4( 1.0, 0.0, 0.0, 1.0 );
+    vec3 norm = normalize(Normal);
+
+    vec3 lightDir = normalize(LightPosition - FragPos);
+
+    vec3 viewDir = normalize(CameraPosition - FragPos);
+
+    // ambient component
+    vec3 ambient = materialAmbient;
+
+    // diffuse component
+    float diffuseIntensity = max(dot(norm, lightDir), 0.0);
+    vec3 diffuse = diffuseIntensity * materialDiffuse;
+
+    // Specular component
+    vec3 reflectDir = reflect(-lightDir, norm);
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), materialShininess);
+    vec3 specular = spec * materialSpecular;
+
+    vec3 result = ambient + diffuse + specular;
+
+    fColor = vec4(result, 1.0);
+
+    //fColor = vec4(norm, 1.0);
+    //fColor = vec4( 0.0, 0.8, 0.5, 1.0 );
 }

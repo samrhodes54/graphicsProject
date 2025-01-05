@@ -44,6 +44,19 @@ public:
     virtual void display() = 0;
     void displayNow();
 
+    GLuint program;
+
+    //float lightPos[3] = {0.0f, 0.0f, 0.0f};
+    float lightColor[3] = {1.0f, 1.0f, 1.0f};
+    float ambientColor[3] = {0.2f, 0.2f, 0.2f};
+
+    float materialAmbient[3] = {.5f, .5f, .5f};
+    float materialDiffuse[3] = {.5f, .5f, .5f};
+    float materialSpecular[3] = {.5f, .5f, .5f};
+    float materialShininess = 1.0f;
+
+    glm::vec3 lightPosition = glm::vec3(0.0f, 0.0f, 0.0f);
+
 protected:
     bool checkOpenGLError() const;
     int width() const;
@@ -61,14 +74,7 @@ protected:
     float obliqueScale = 0.0f;
     float obliqueAngleRad = pi_f/4.0f;
 
-    float lightPos[3] = {0.0f, 0.0f, 0.0f};
-    float lightColor[3] = {1.0f, 1.0f, 1.0f};
-    float ambientColor[3] = {0.2f, 0.2f, 0.2f};
-
-    float materialAmbient[3] = {.5f, .5f, .5f};
-    float materialDiffuse[3] = {.5f, .5f, .5f};
-    float materialSpecular[3] = {.5f, .5f, .5f};
-    float materialShininess = 1.0f;
+    
 
     std::string textureFileName;
     std::string textureFilePath;

@@ -15,30 +15,6 @@ OpenGLWindow::DrawGui()
 {
     IM_ASSERT(ImGui::GetCurrentContext() != NULL && "Missing dear imgui context.");
 
-    // Change these variables to be class variables instead of static
-    // and delete the static declarations below
-    // static string objFileName;
-    // static string objFilePath;
-    // static string textureFileName;
-    // static string textureFilePath;
-    // static bool textureShow = false;
-
-    // static float fov = 60.0f;
-    // static float far = 500.0f;
-    // static float top = 1.0f;
-    // static float obliqueScale = 0.0f;
-    // static float obliqueAngleRad = pi_f/4.0f;
-
-    // static float lightPos[3] = {0.0f, 0.0f, 0.0f};
-    // static float lightColor[3] = {1.0f, 1.0f, 1.0f};
-    // static float ambientColor[3] = {0.2f, 0.2f, 0.2f};
-
-    // static float materialAmbient[3] = {.5f, .5f, .5f};
-    // static float materialDiffuse[3] = {.5f, .5f, .5f};
-    // static float materialSpecular[3] = {.5f, .5f, .5f};
-    // static float materialShininess = 1.0f;
-    // ...until here
-
     static ImGuiSliderFlags flags = ImGuiSliderFlags_AlwaysClamp;
     static ImGuiFileDialog fileDialog;    
     static ImGuiFileDialog textureDialog; // New dialog for textures
@@ -68,9 +44,9 @@ OpenGLWindow::DrawGui()
     if (ImGui::CollapsingHeader("Light")) {
         ImGui::Text("Light source position");
         ImGui::PushItemWidth(100);
-        ImGui::InputFloat("x", &lightPos[0], 0.5f, 1.0f, "%1.1f"); ImGui::SameLine();
-        ImGui::InputFloat("y", &lightPos[1], 0.5f, 1.0f, "%1.1f"); ImGui::SameLine();
-        ImGui::InputFloat("z", &lightPos[2], 0.5f, 1.0f, "%1.1f");
+        ImGui::InputFloat("x", &lightPosition.x, 0.5f, 1.0f, "%1.1f"); ImGui::SameLine();
+        ImGui::InputFloat("y", &lightPosition.y, 0.5f, 1.0f, "%1.1f"); ImGui::SameLine();
+        ImGui::InputFloat("z", &lightPosition.z, 0.5f, 1.0f, "%1.1f");
         ImGui::PopItemWidth();
 
         ImGui::Text("Light source intensity:");
@@ -83,14 +59,18 @@ OpenGLWindow::DrawGui()
     if (ImGui::CollapsingHeader("Object Material")) {
         ImGui::Text("Ambient coefficient:");
         ImGui::ColorEdit3("Ambient color", materialAmbient);
+        // glUniform3fv(glGetUniformLocation(program, "materialAmbient"), 1, &materialAmbient[0]);
         
         ImGui::Text("Diffuse coefficient:");
         ImGui::ColorEdit3("Diffuse color", materialDiffuse);
+        // glUniform3fv(glGetUniformLocation(program, "materialDiffuse"), 1, &materialDiffuse[0]);
         
         ImGui::Text("Specular coefficient:");
         ImGui::ColorEdit3("Specular color", materialSpecular);
+        // glUniform3fv(glGetUniformLocation(program, "materialSpecular"), 1, &materialSpecular[0]);
 
         ImGui::SliderFloat("Shininess", &materialShininess, 1.0f, 1000.0f, "%1.0f", flags);
+        // glUniform1f(glGetUniformLocation(program, "materialShininess"), materialShininess);
     }
     
     if (ImGui::CollapsingHeader("Object Texture")) {

@@ -57,6 +57,23 @@ void GeometryRender::initialize()
     glUniform3fv(glGetUniformLocation(program, "LightPosition"), 1, glm::value_ptr(lightPosition));
     glUniform3fv(glGetUniformLocation(program, "CameraPosition"), 1, glm::value_ptr(cameraPosition));
 
+    // Values for Fragment Shader
+    GLuint lightColorLoc = glGetUniformLocation(program, "lightColor");
+    GLuint ambientColorLoc = glGetUniformLocation(program, "ambientColor");
+
+    GLuint materialAmbientLoc = glGetUniformLocation(program, "materialAmbient");
+    GLuint materialDiffuseLoc = glGetUniformLocation(program, "materialDiffuse");
+    GLuint materialSpecularLoc = glGetUniformLocation(program, "materialSpecular");
+    GLuint materialShininessLoc = glGetUniformLocation(program, "materialShininess");
+
+    glUniform3fv(lightColorLoc, 1, lightColor);  // Light color
+    glUniform3fv(ambientColorLoc, 1, ambientColor);  // Ambient color
+
+    glUniform3fv(materialAmbientLoc, 1, materialAmbient);  // Material ambient
+    glUniform3fv(materialDiffuseLoc, 1, materialDiffuse);  // Material diffuse
+    glUniform3fv(materialSpecularLoc, 1, materialSpecular);  // Material specular
+    glUniform1f(materialShininessLoc, materialShininess);  // Material shininess
+
     glUseProgram(0);
     loadGeometry();
 
@@ -197,9 +214,27 @@ void GeometryRender::display() {
     glUniform3fv(glGetUniformLocation(program, "LightPosition"), 1, glm::value_ptr(lightPosition));
     glUniform3fv(glGetUniformLocation(program, "CameraPosition"), 1, glm::value_ptr(cameraPosition));
 
+    // Values for Fragment Shader
+    GLuint lightColorLoc = glGetUniformLocation(program, "lightColor");
+    GLuint ambientColorLoc = glGetUniformLocation(program, "ambientColor");
+
+    GLuint materialAmbientLoc = glGetUniformLocation(program, "materialAmbient");
+    GLuint materialDiffuseLoc = glGetUniformLocation(program, "materialDiffuse");
+    GLuint materialSpecularLoc = glGetUniformLocation(program, "materialSpecular");
+    GLuint materialShininessLoc = glGetUniformLocation(program, "materialShininess");
+
+    glUniform3fv(lightColorLoc, 1, lightColor);  // Light color
+    glUniform3fv(ambientColorLoc, 1, ambientColor);  // Ambient color
+
+    glUniform3fv(materialAmbientLoc, 1, materialAmbient);  // Material ambient
+    glUniform3fv(materialDiffuseLoc, 1, materialDiffuse);  // Material diffuse
+    glUniform3fv(materialSpecularLoc, 1, materialSpecular);  // Material specular
+    glUniform1f(materialShininessLoc, materialShininess);  // Material shininess
+
+
     // Call OpenGL to draw the triangle
     glDrawElements(GL_TRIANGLES, static_cast<int>(indices.size()), GL_UNSIGNED_INT, BUFFER_OFFSET(0));
-    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
     // Not to be called in release...
     debugShader();
@@ -258,6 +293,8 @@ void GeometryRender::updateMatrix(float x, float y, float angleX, float angleY, 
 
     multiplyMatrices(transMat, scalMat, tempMat);  // Scale matrix first (if you want to scale)
     multiplyMatrices(tempMat, rotMat, matModel);
+
+    // glUniform3fv(glGetUniformLocation(program, "LightPosition"), 1, glm::value_ptr(lightPosition));
 
     GLuint locModel;
     locModel = glGetUniformLocation(program,"M");

@@ -16,7 +16,7 @@ OpenGLWindow* glfwCallbackManager::app = nullptr;
 
 int main(int argc, char **argv)
 {
-    std::string obj_file = "objFiles/teddy.obj";
+    std::string obj_file = "objFiles/cube.obj";
 
     tinyobj::ObjReader reader;
     if (!reader.ParseFromFile(obj_file)) {
