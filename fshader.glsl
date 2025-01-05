@@ -2,13 +2,10 @@
 
 in vec3 FragPos;
 in vec3 Normal;
-in vec2 TexCoords;
-
 uniform vec3 LightPosition;
 uniform vec3 CameraPosition;
 uniform vec3 LightColor;
 uniform vec3 AmbientColor;
-uniform bool UseTexture;
 
 out vec4  fColor;
 
@@ -16,8 +13,6 @@ uniform vec3 materialAmbient;
 uniform vec3 materialDiffuse;
 uniform vec3 materialSpecular;
 uniform float materialShininess;
-
-uniform sampler2D texture1;
 
 void
 main()
@@ -42,6 +37,8 @@ main()
 
     vec3 result = ambient + diffuse + specular;
 
-    vec4 texColor = texture(texture1, TexCoords);
-    fColor = vec4(result, 1.0) * texColor;
+    fColor = vec4(result, 1.0);
+
+    //fColor = vec4(norm, 1.0);
+    //fColor = vec4( 0.0, 0.8, 0.5, 1.0 );
 }
