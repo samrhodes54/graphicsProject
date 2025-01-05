@@ -70,7 +70,9 @@ OpenGLWindow::DrawGui()
     }
     
     if (ImGui::CollapsingHeader("Object Texture")) {
-        ImGui::Checkbox("Show texture", &textureShow);
+        if (ImGui::Checkbox("Show texture", &textureShow)) {
+            useTexture = textureShow;
+        }
         ImGui::Text("Texture file: %s", textureFileName.c_str());
         if (ImGui::Button("Open Texture File"))
             textureDialog.OpenDialog("ChooseFileDlgKey", "Choose Texture File",

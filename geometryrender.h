@@ -31,6 +31,7 @@ public:
     void passReader(tinyobj::ObjReader& objReaderInput);
     void switchFile(std::string newFile);
     void resetMatrix(Mat4x4& matrix);
+    void loadTexture();
 
 private:
     Mat4x4 matModel = { 1.0, 0.0, 0.0, 0.0,
@@ -82,6 +83,8 @@ private:
     // OpenGL attribute locations
     GLuint locVertices;
     GLuint locNormals;
+
+    GLuint texture;
 
     // Geometry data
     std::vector<Vec3> vertices;

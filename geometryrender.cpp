@@ -7,6 +7,9 @@
 
 #include "geometryrender.h"
 
+#define STB_IMAGE_IMPLEMENTATION
+#include "lib/ImGuiFileDialog/stb/stb_image.h"
+
 using namespace std;
 
 // Initialize OpenGL
@@ -235,6 +238,11 @@ void GeometryRender::display() {
     glUniform3fv(materialSpecularLoc, 1, materialSpecular);  // Material specular
     glUniform1f(materialShininessLoc, materialShininess);  // Material shininess
 
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glUniform1i(glGetUniformLocation(program, "texture1"), 0);
+
+    
 
     // Call OpenGL to draw the triangle
     glDrawElements(GL_TRIANGLES, static_cast<int>(indices.size()), GL_UNSIGNED_INT, BUFFER_OFFSET(0));
@@ -516,4 +524,29 @@ void GeometryRender::resetCamera() {
     pRef = glm::vec3(0.0f, 0.0f, -1.0f);
     vUp = glm::vec3(0.0f, 1.0f, 0.0f);
 
+}
+
+void GeometryRender::loadTexture() {
+
+    unsigned int texture;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    // set the texture wrapping/filtering options (on the currently bound texture object)
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);	
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    // load and generate the texture
+    int width, height, nrChannels;
+    unsigned char *data = stbi_load("objFiles/metal.png", &width, &height, &nrChannels, 0);
+    if (data)
+    {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+        glGenerateMipmap(GL_TEXTURE_2D);
+    }
+    else
+    {
+        std::cout << "Failed to load texture" << std::endl;
+    }
+    stbi_image_free(data);
 }

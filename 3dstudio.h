@@ -81,6 +81,12 @@ public:
     }
 };
 
+struct Vertex {
+    Vec3 position;
+    Vec3 normal;
+    Vec2 texCoord;
+};
+
 // *************
 // Debug macros
 
