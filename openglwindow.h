@@ -32,7 +32,6 @@ public:
     virtual void resizeCallback(GLFWwindow* window, int width, int height);
     virtual void updateMatrix(float x, float y, float angleX, float angleY, float scalar) = 0;
     virtual void switchFile(std::string newFile) = 0;
-    virtual void updateViewMat(float x, float y, float z) = 0;
     virtual void updateCamera(glm::vec3 direction) = 0;
     virtual void translateCamera(std::string charInput) = 0;
     virtual void calcProjectionMatrix() = 0;

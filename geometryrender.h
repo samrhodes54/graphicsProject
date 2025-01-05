@@ -73,17 +73,23 @@ private:
     float yaw = -90.0f;
     float pitch = 0.0f;
 
+    // light variables
+    glm::vec3 lightPosition = glm::vec3(10.0f, 5.0f, 0.0f);
+
     // OpenGL buffers
     GLuint vao;
     GLuint vBuffer;
     GLuint iBuffer;
+    GLuint nBuffer;
 
     // OpenGL attribute locations
     GLuint locVertices;
+    GLuint locNormals;
 
     // Geometry data
     std::vector<Vec3> vertices;
     std::vector<unsigned int> indices;
+    std::vector<Vec3> normals;
 
     void debugShader(void) const;
 
@@ -94,8 +100,6 @@ private:
     void multiplyMatrices(Mat4x4 mat1, Mat4x4 mat2, Mat4x4& result);
 
     void normalize();
-
-    void updateViewMat(float x, float y, float z);
 
     void updateCamera(glm::vec3 direction);
 

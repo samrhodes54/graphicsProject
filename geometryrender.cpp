@@ -34,8 +34,12 @@ void GeometryRender::initialize()
     glGenBuffers(1, &iBuffer);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, iBuffer);
 
+    glGenBuffers(1, &nBuffer);
+    glBindBuffer(GL_ARRAY_BUFFER, nBuffer);
+
     // Get locations of the attributes in the shader
     locVertices = glGetAttribLocation( program, "vPosition");
+    locNormals = glGetAttribLocation( program, "vNormal");
 
     glBindVertexArray(0);
 
@@ -50,21 +54,8 @@ void GeometryRender::initialize()
     locModel = glGetUniformLocation(program,"V");
     glUniformMatrix4fv(locModel, 1, GL_TRUE, glm::value_ptr(viewMat));
 
-    // View Matrix
-    // GLuint locView;
-    // locView = glGetUniformLocation(program,"V");
-    // viewMat = glm::lookAt(cameraPosition, cameraPosition + pRef, vUp);
-    // viewMat = glm::transpose(viewMat);
-    // glUniformMatrix4fv(locView, 1, GL_TRUE, glm::value_ptr(viewMat));
-
-
-    // // Projection Matrix
-    // GLuint locProjection;
-    // locProjection = glGetUniformLocation(program,"P");
-    // glUniformMatrix4fv(locProjection, 1, GL_TRUE, projectionMat);
-    
-    //print the view matrix
-    
+    glUniform3fv(glGetUniformLocation(program, "LightPosition"), 1, glm::value_ptr(lightPosition));
+    glUniform3fv(glGetUniformLocation(program, "CameraPosition"), 1, glm::value_ptr(cameraPosition));
 
     glUseProgram(0);
     loadGeometry();
@@ -75,6 +66,7 @@ void GeometryRender::loadGeometry(void)
 {
     vertices.clear();
     indices.clear();
+    normals.clear();
     // Define vertices in array
     const auto& attrib = reader.GetAttrib();
     const auto& shapes = reader.GetShapes();
@@ -88,10 +80,56 @@ void GeometryRender::loadGeometry(void)
 
     }
 
+    if (!attrib.normals.empty()) {
+        for (size_t i = 0; i < attrib.normals.size(); i+=3) {
+            normals.push_back(Vec3(attrib.normals[i], attrib.normals[i+1], attrib.normals[i+2]));
+            std::cout << "Normal: " 
+              << attrib.normals[i] << ", " 
+              << attrib.normals[i + 1] << ", " 
+              << attrib.normals[i + 2] << std::endl;
+        }
+    } else {
+        normals.resize(vertices.size(), Vec3(0.0f, 0.0f, 0.0f));  // Set normals to zero
+
+        for (const auto& shape : shapes) {
+            for (size_t i = 0; i < shape.mesh.indices.size(); i += 3) {
+                // Indices for the triangle
+                size_t idx1 = shape.mesh.indices[i].vertex_index;
+                size_t idx2 = shape.mesh.indices[i + 1].vertex_index;
+                size_t idx3 = shape.mesh.indices[i + 2].vertex_index;
+
+                // Vertices of the triangle
+                Vec3 v0 = vertices[idx1];
+                Vec3 v1 = vertices[idx2];
+                Vec3 v2 = vertices[idx3];
+
+                // Calculate normals with cross product
+                Vec3 edge1 = v1 - v0;
+                Vec3 edge2 = v2 - v0;
+                Vec3 normal = edge1.cross(edge2).normalize();
+
+                // Add to vertex normal
+                normals[idx1] += normal;
+                normals[idx2] += normal;
+                normals[idx3] += normal;
+            }
+        }
+
+        // Normalize the normals
+        for (auto& normal : normals) {
+            normal = normal.normalize();
+        }
+
+        // for (size_t i = 0; i < normals.size(); i++) {
+        //     std::cout << "Normal: " << normals[i].x() << " " << normals[i+1].y() << " " << normals[i+2].z() << " " << std::endl;
+        // }
+        
+    }
+
     for (const auto& shape : shapes) {
         for (const auto& index : shape.mesh.indices) {
             indices.push_back(index.vertex_index);
-            //std::cout << "Index: " << index.vertex_index << std::endl;
+            // std::cout << "Index: " << index.vertex_index << std::endl;
         }
     }
 
@@ -100,28 +138,26 @@ void GeometryRender::loadGeometry(void)
     glUseProgram(program);
     glBindVertexArray(vao);
 
-    updateViewMat(0.0, 0.0, 0.0);
     calcProjectionMatrix();
 
+    // Vertices
     glBindBuffer(GL_ARRAY_BUFFER, vBuffer);
     glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vec3), vertices.data(), GL_STATIC_DRAW);
+    glVertexAttribPointer(locVertices, 3, GL_FLOAT, GL_FALSE, 0, BUFFER_OFFSET(0));
+    glEnableVertexAttribArray(locVertices);
 
+    // Normals
+    glBindBuffer(GL_ARRAY_BUFFER, nBuffer);
+    glBufferData(GL_ARRAY_BUFFER, normals.size() * sizeof(Vec3), normals.data(), GL_STATIC_DRAW);
+    glVertexAttribPointer(locNormals, 3, GL_FLOAT, GL_FALSE, 0, BUFFER_OFFSET(0));
+    glEnableVertexAttribArray(locNormals);
+
+    // Indices
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, iBuffer);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
 
-    // Set the pointers of locVertices to the right places
-    glVertexAttribPointer(locVertices, 3, GL_FLOAT, GL_FALSE, 0, BUFFER_OFFSET(0));
-
-    glEnableVertexAttribArray(locVertices);
-
-    size_t vSize = vertices.size()*sizeof(Vec3);
-    size_t iSize = indices.size()*sizeof(unsigned int);
-    glBufferData( GL_ARRAY_BUFFER, vSize, vertices.data(), GL_STATIC_DRAW );
-    glBufferData( GL_ELEMENT_ARRAY_BUFFER, iSize, indices.data(), GL_STATIC_DRAW );
-
-
     glBindVertexArray(0);
-    glUseProgram(0);
+    glUseProgram(0);    
 }
 
 // Check if any error has been reported from the shader
@@ -157,6 +193,9 @@ void GeometryRender::display() {
         cameraPosition + pRef, // Target position
         vUp   // Up vector
     ))));
+
+    glUniform3fv(glGetUniformLocation(program, "LightPosition"), 1, glm::value_ptr(lightPosition));
+    glUniform3fv(glGetUniformLocation(program, "CameraPosition"), 1, glm::value_ptr(cameraPosition));
 
     // Call OpenGL to draw the triangle
     glDrawElements(GL_TRIANGLES, static_cast<int>(indices.size()), GL_UNSIGNED_INT, BUFFER_OFFSET(0));
@@ -352,30 +391,6 @@ void GeometryRender::resetMatrix(Mat4x4& matrix) {
     matrix[12] = 0.0; matrix[13] = 0.0; matrix[14] = 0.0; matrix[15] = 1.0;
 }
 
-void GeometryRender::updateViewMat(float changeX, float changeY, float changeZ) {
-    glUseProgram(program);
-
-    glm::vec3 forward = glm::normalize(pRef - cameraPosition);
-    // app->updateViewMat(forward.x * movementSpeed, forward.y * movementSpeed, forward.z * movementSpeed);
-
-    cameraPosition.x += forward.x * 0.05f;
-    cameraPosition.y += changeY;
-    cameraPosition.z += changeZ;
-    pRef.x += changeX;
-    pRef.y += changeY;
-    pRef.z += changeZ;
-    
-    glm::mat4 viewMat = glm::lookAt(cameraPosition, pRef, vUp);
-    // viewMat = glm::transpose(viewMat);
-
-   
-    // // Pass the view matrix to the shader
-    GLuint locModel = glGetUniformLocation(program, "V");
-    glUniformMatrix4fv(locModel, 1, GL_FALSE, glm::value_ptr(viewMat));
-
-    glUseProgram(0);
-}
-
 void GeometryRender::calcProjectionMatrix() {
     glUseProgram(program);
 
@@ -415,18 +430,7 @@ void GeometryRender::calcProjectionMatrix() {
 
 void GeometryRender::updateCamera(glm::vec3 direction) {
     pRef = direction;
-    // glUseProgram(program);
-
-    //Ref = direction;
-
-    // glm::mat4 viewMat = glm::lookAt(cameraPosition, pRef, vUp);
-    // viewMat = glm::transpose(viewMat);
-   
-    // // Pass the view matrix to the shader
-    // GLuint locModel = glGetUniformLocation(program, "V");
-    // glUniformMatrix4fv(locModel, 1, GL_FALSE, glm::value_ptr(viewMat));
-
-    // glUseProgram(0);
+    
 }
 
 void GeometryRender::translateCamera(std::string charInput) {

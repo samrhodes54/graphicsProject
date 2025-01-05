@@ -34,6 +34,51 @@ struct Vec3 {
     }
 public:
     Vec3 (const float x, const float y, const float z){ this->values[0] = x; this->values[1] = y; this->values[2] = z;}
+
+    // Accessors for x, y, z
+    float x() const { return values[0]; }
+    float y() const { return values[1]; }
+    float z() const { return values[2]; }
+
+    // operator overloads
+    Vec3 operator-(const Vec3& other) const {
+        return Vec3(values[0] - other.values[0],
+                    values[1] - other.values[1],
+                    values[2] - other.values[2]);
+    }
+
+    Vec3& operator+=(const Vec3& other) {
+        values[0] += other.values[0];
+        values[1] += other.values[1];
+        values[2] += other.values[2];
+        return *this;
+    }
+
+    Vec3 operator+(const Vec3& other) const {
+        return Vec3(values[0] + other.values[0],
+                    values[1] + other.values[1],
+                    values[2] + other.values[2]);
+    }
+
+    // Cross product
+    Vec3 cross(const Vec3& other) const {
+        return Vec3(
+            values[1] * other.values[2] - values[2] * other.values[1],
+            values[2] * other.values[0] - values[0] * other.values[2],
+            values[0] * other.values[1] - values[1] * other.values[0]
+        );
+    }
+
+    // Normalize
+    Vec3 normalize() const {
+        float magnitude = std::sqrt(values[0] * values[0] +
+                                    values[1] * values[1] +
+                                    values[2] * values[2]);
+        if (magnitude == 0.0f) {
+            return Vec3(0, 0, 0); // Handle zero vector case
+        }
+        return Vec3(values[0] / magnitude, values[1] / magnitude, values[2] / magnitude);
+    }
 };
 
 // *************

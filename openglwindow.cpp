@@ -337,9 +337,7 @@ void OpenGLWindow::mouse_callback(GLFWwindow* window, double xpos, double ypos) 
             lastX = xpos;
             lastY = ypos;
             firstMouseLoop = false;
-            std::cout << "Initial xpos: " << xpos << ", ypos: " << ypos << std::endl;
         }
-        std::cout << "Initial xpos: " << xpos << ", ypos: " << ypos << std::endl;
         float xoffset = xpos - lastX;
         float yoffset = lastY - ypos; // reversed since y-coordinates range from bottom to top
         lastX = xpos;
