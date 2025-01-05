@@ -59,18 +59,14 @@ OpenGLWindow::DrawGui()
     if (ImGui::CollapsingHeader("Object Material")) {
         ImGui::Text("Ambient coefficient:");
         ImGui::ColorEdit3("Ambient color", materialAmbient);
-        // glUniform3fv(glGetUniformLocation(program, "materialAmbient"), 1, &materialAmbient[0]);
         
         ImGui::Text("Diffuse coefficient:");
         ImGui::ColorEdit3("Diffuse color", materialDiffuse);
-        // glUniform3fv(glGetUniformLocation(program, "materialDiffuse"), 1, &materialDiffuse[0]);
         
         ImGui::Text("Specular coefficient:");
         ImGui::ColorEdit3("Specular color", materialSpecular);
-        // glUniform3fv(glGetUniformLocation(program, "materialSpecular"), 1, &materialSpecular[0]);
 
         ImGui::SliderFloat("Shininess", &materialShininess, 1.0f, 1000.0f, "%1.0f", flags);
-        // glUniform1f(glGetUniformLocation(program, "materialShininess"), materialShininess);
     }
     
     if (ImGui::CollapsingHeader("Object Texture")) {

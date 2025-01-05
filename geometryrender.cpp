@@ -56,10 +56,14 @@ void GeometryRender::initialize()
 
     glUniform3fv(glGetUniformLocation(program, "LightPosition"), 1, glm::value_ptr(lightPosition));
     glUniform3fv(glGetUniformLocation(program, "CameraPosition"), 1, glm::value_ptr(cameraPosition));
+    // glUniform3fv(glGetUniformLocation(program, "LightColor"), 1, glm::value_ptr(lightColor));
+    // glUniform3fv(glGetUniformLocation(program, "AmbientColor"), 1, glm::value_ptr(ambientColor));
 
     // Values for Fragment Shader
-    GLuint lightColorLoc = glGetUniformLocation(program, "lightColor");
-    GLuint ambientColorLoc = glGetUniformLocation(program, "ambientColor");
+    // printf("Light Color: %f, %f, %f\n", lightColor[0], lightColor[1], lightColor[2]);
+    // printf("Ambient Color: %f, %f, %f\n", ambientColor[0], ambientColor[1], ambientColor[2]);
+    GLuint lightColorLoc = glGetUniformLocation(program, "LightColor");
+    GLuint ambientColorLoc = glGetUniformLocation(program, "AmbientColor");
 
     GLuint materialAmbientLoc = glGetUniformLocation(program, "materialAmbient");
     GLuint materialDiffuseLoc = glGetUniformLocation(program, "materialDiffuse");
@@ -215,8 +219,8 @@ void GeometryRender::display() {
     glUniform3fv(glGetUniformLocation(program, "CameraPosition"), 1, glm::value_ptr(cameraPosition));
 
     // Values for Fragment Shader
-    GLuint lightColorLoc = glGetUniformLocation(program, "lightColor");
-    GLuint ambientColorLoc = glGetUniformLocation(program, "ambientColor");
+    GLuint lightColorLoc = glGetUniformLocation(program, "LightColor");
+    GLuint ambientColorLoc = glGetUniformLocation(program, "AmbientColor");
 
     GLuint materialAmbientLoc = glGetUniformLocation(program, "materialAmbient");
     GLuint materialDiffuseLoc = glGetUniformLocation(program, "materialDiffuse");

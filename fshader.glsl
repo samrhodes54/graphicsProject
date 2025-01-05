@@ -4,6 +4,8 @@ in vec3 FragPos;
 in vec3 Normal;
 uniform vec3 LightPosition;
 uniform vec3 CameraPosition;
+uniform vec3 LightColor;
+uniform vec3 AmbientColor;
 
 out vec4  fColor;
 
@@ -22,16 +24,16 @@ main()
     vec3 viewDir = normalize(CameraPosition - FragPos);
 
     // ambient component
-    vec3 ambient = materialAmbient;
+    vec3 ambient = materialAmbient * AmbientColor;
 
     // diffuse component
     float diffuseIntensity = max(dot(norm, lightDir), 0.0);
-    vec3 diffuse = diffuseIntensity * materialDiffuse;
+    vec3 diffuse = diffuseIntensity * materialDiffuse * LightColor;
 
     // Specular component
     vec3 reflectDir = reflect(-lightDir, norm);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), materialShininess);
-    vec3 specular = spec * materialSpecular;
+    vec3 specular = spec * materialSpecular * LightColor;
 
     vec3 result = ambient + diffuse + specular;
 
