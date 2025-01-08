@@ -17,4 +17,5 @@ main()
     FragPos = vec3(M * vec4(vPosition, 1.0));
     Normal = normalize(mat3(M) * vNormal);
 
+    //Normal = vNormal;
 }

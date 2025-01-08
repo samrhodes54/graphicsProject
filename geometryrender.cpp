@@ -104,15 +104,15 @@ void GeometryRender::loadGeometry(void)
 
     }
 
-    if (!attrib.normals.empty()) {
-        for (size_t i = 0; i < attrib.normals.size(); i+=3) {
-            normals.push_back(Vec3(attrib.normals[i], attrib.normals[i+1], attrib.normals[i+2]));
-            std::cout << "Normal: " 
-              << attrib.normals[i] << ", " 
-              << attrib.normals[i + 1] << ", " 
-              << attrib.normals[i + 2] << std::endl;
-        }
-    } else {
+    // if (!attrib.normals.empty()) {
+    //     for (size_t i = 0; i < attrib.normals.size(); i+=3) {
+    //         normals.push_back(Vec3(attrib.normals[i], attrib.normals[i+1], attrib.normals[i+2]));
+    //         std::cout << "Normal: " 
+    //           << attrib.normals[i] << ", " 
+    //           << attrib.normals[i + 1] << ", " 
+    //           << attrib.normals[i + 2] << std::endl;
+    //     }
+    // } else {
         normals.resize(vertices.size(), Vec3(0.0f, 0.0f, 0.0f));  // Set normals to zero
 
         for (const auto& shape : shapes) {
@@ -132,14 +132,24 @@ void GeometryRender::loadGeometry(void)
                 Vec3 edge2 = v2 - v0;
                 Vec3 normal = edge1.cross(edge2).normalize();
 
-                // Add to vertex normal
                 normals[idx1] += normal;
                 normals[idx2] += normal;
                 normals[idx3] += normal;
+
+                normals[idx1] = normals[idx1].normalize();
+                normals[idx2] = normals[idx2].normalize();
+                normals[idx3] = normals[idx3].normalize();
+
+                std::cout << "Normal: " 
+              << normals[i].x()
+              << normals[i].y()
+              << normals[i].z()
+              << std::endl
+              << std::endl;
             }
         }
 
-        // Normalize the normals
+        //Normalize the normals
         for (auto& normal : normals) {
             normal = normal.normalize();
         }
@@ -148,7 +158,7 @@ void GeometryRender::loadGeometry(void)
         //     std::cout << "Normal: " << normals[i].x() << " " << normals[i+1].y() << " " << normals[i+2].z() << " " << std::endl;
         // }
         
-    }
+    // }
 
     for (const auto& shape : shapes) {
         for (const auto& index : shape.mesh.indices) {

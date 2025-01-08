@@ -40,5 +40,5 @@ main()
     fColor = vec4(result, 1.0);
 
     //fColor = vec4(norm, 1.0);
-    //fColor = vec4( 0.0, 0.8, 0.5, 1.0 );
+    //fColor = vec4( 0.0, 0.0, Normal.z, 1.0 );
 }
