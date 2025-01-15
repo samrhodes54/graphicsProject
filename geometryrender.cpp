@@ -10,6 +10,10 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "lib/ImGuiFileDialog/stb/stb_image.h"
 
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
 using namespace std;
 
 // Initialize OpenGL
@@ -140,12 +144,12 @@ void GeometryRender::loadGeometry(void)
                 normals[idx2] = normals[idx2].normalize();
                 normals[idx3] = normals[idx3].normalize();
 
-                std::cout << "Normal: " 
-              << normals[i].x()
-              << normals[i].y()
-              << normals[i].z()
-              << std::endl
-              << std::endl;
+            //     std::cout << "Normal: " 
+            //   << normals[i].x()
+            //   << normals[i].y()
+            //   << normals[i].z()
+            //   << std::endl
+            //   << std::endl;
             }
         }
 

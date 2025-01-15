@@ -30,7 +30,7 @@ WFLAGS  = -Wall -std=c++11 -Wformat -Wno-unknown-pragmas
 
 # Uncomment if you have local libraries or headers in subfolders lib and include
 #IFLAGS = #-Iinclude
-IFLAGS = -I$(LIBDIR)/ImGui -I$(LIBDIR)/ImGuiFileDialog
+IFLAGS = -I$(LIBDIR)/ImGui -I$(LIBDIR)/ImGuiFileDialog -I/mingw64/include
 LFLAGS = #-Llib 
 
 IMGUIFLAGS = -DIMGUI_IMPL_OPENGL_LOADER_GLEW
@@ -48,10 +48,10 @@ LGLFLAGS = `pkg-config --static --libs glew glfw3 gl`
 ELDFLAGS = -export-dynamic -lXext -lX11 
 endif
 
-CXXFLAGS = $(WFLAGS) $(DFLAGS) $(GLFLAGS)
+CXXFLAGS = $(WFLAGS) $(DFLAGS) $(GLFLAGS) -DGLM_ENABLE_EXPERIMENTAL
 
 CXXFLAGS = $(DBFLAGS) $(DEFS) $(WFLAGS) $(IFLAGS) $(DFLAGS) $(GLFLAGS) $(IMGUIFLAGS)
-LDFLAGS  = $(ELDFLAGS) $(LGLFLAGS) $(OSLDFLAGS)
+LDFLAGS  = $(ELDFLAGS) $(LGLFLAGS) $(OSLDFLAGS) -L/mingw64/lib -lglew32 -lglfw3 -lopengl32 -lgdi32 -mconsole
 
 
 all: $(BUILD_DIR)/$(TARGET)
@@ -73,8 +73,8 @@ $(BUILD_DIR)/%.o : %.c
 	$(CXX) $(CXXFLAGS) -MMD -c $<
 
 clean:
-ifeq ($(OS), Windows_NT)
-	del /Q /S *.o *.d
-else
+# ifeq ($(OS), Windows_NT)
+# 	del /Q /S *.o *.d
+# else
 	rm -f $(OBJS) $(DEP) $(TARGET)
-endif
+# endif
