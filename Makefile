@@ -48,10 +48,10 @@ LGLFLAGS = `pkg-config --static --libs glew glfw3 gl`
 ELDFLAGS = -export-dynamic -lXext -lX11 
 endif
 
-CXXFLAGS = $(WFLAGS) $(DFLAGS) $(GLFLAGS) -DGLM_ENABLE_EXPERIMENTAL
+CXXFLAGS = $(WFLAGS) $(DFLAGS) $(GLFLAGS)
 
 CXXFLAGS = $(DBFLAGS) $(DEFS) $(WFLAGS) $(IFLAGS) $(DFLAGS) $(GLFLAGS) $(IMGUIFLAGS)
-LDFLAGS  = $(ELDFLAGS) $(LGLFLAGS) $(OSLDFLAGS) -L/mingw64/lib -lglew32 -lglfw3 -lopengl32 -lgdi32 -mconsole
+LDFLAGS  = $(ELDFLAGS) $(LGLFLAGS) $(OSLDFLAGS)
 
 
 all: $(BUILD_DIR)/$(TARGET)
