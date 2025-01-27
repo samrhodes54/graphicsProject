@@ -27,7 +27,7 @@ void GeometryRender::initialize()
     // Installs the program object as part of current rendering state
     glUseProgram(program);
 
-    // Creat a vertex array object
+    // Create a vertex array object
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
 
@@ -50,44 +50,33 @@ void GeometryRender::initialize()
 
     glBindVertexArray(0);
 
-
+    // pass in model matrix
     GLuint locModel;
     locModel = glGetUniformLocation(program,"M");
     glUniformMatrix4fv(locModel, 1, GL_TRUE, matModel);
 
+    // pass in projection matrix
     locModel = glGetUniformLocation(program,"P");
     glUniformMatrix4fv(locModel, 1, GL_TRUE, glm::value_ptr(projectionMat));
 
+    // pass in view matrix
     locModel = glGetUniformLocation(program,"V");
     glUniformMatrix4fv(locModel, 1, GL_TRUE, glm::value_ptr(viewMat));
 
     glUniform3fv(glGetUniformLocation(program, "LightPosition"), 1, glm::value_ptr(lightPosition));
     glUniform3fv(glGetUniformLocation(program, "CameraPosition"), 1, glm::value_ptr(cameraPosition));
-    // glUniform3fv(glGetUniformLocation(program, "LightColor"), 1, glm::value_ptr(lightColor));
-    // glUniform3fv(glGetUniformLocation(program, "AmbientColor"), 1, glm::value_ptr(ambientColor));
 
     // Values for Fragment Shader
-    // printf("Light Color: %f, %f, %f\n", lightColor[0], lightColor[1], lightColor[2]);
-    // printf("Ambient Color: %f, %f, %f\n", ambientColor[0], ambientColor[1], ambientColor[2]);
-    GLuint lightColorLoc = glGetUniformLocation(program, "LightColor");
-    GLuint ambientColorLoc = glGetUniformLocation(program, "AmbientColor");
+    glUniform3fv(glGetUniformLocation(program, "LightColor"), 1, lightColor);  // Light color
+    glUniform3fv(glGetUniformLocation(program, "AmbientColor"), 1, ambientColor);  // Ambient color
 
-    GLuint materialAmbientLoc = glGetUniformLocation(program, "materialAmbient");
-    GLuint materialDiffuseLoc = glGetUniformLocation(program, "materialDiffuse");
-    GLuint materialSpecularLoc = glGetUniformLocation(program, "materialSpecular");
-    GLuint materialShininessLoc = glGetUniformLocation(program, "materialShininess");
-
-    glUniform3fv(lightColorLoc, 1, lightColor);  // Light color
-    glUniform3fv(ambientColorLoc, 1, ambientColor);  // Ambient color
-
-    glUniform3fv(materialAmbientLoc, 1, materialAmbient);  // Material ambient
-    glUniform3fv(materialDiffuseLoc, 1, materialDiffuse);  // Material diffuse
-    glUniform3fv(materialSpecularLoc, 1, materialSpecular);  // Material specular
-    glUniform1f(materialShininessLoc, materialShininess);  // Material shininess
+    glUniform3fv(glGetUniformLocation(program, "materialAmbient"), 1, materialAmbient);  // Material ambient
+    glUniform3fv(glGetUniformLocation(program, "materialDiffuse"), 1, materialDiffuse);  // Material diffuse
+    glUniform3fv(glGetUniformLocation(program, "materialSpecular"), 1, materialSpecular);  // Material specular
+    glUniform1f(glGetUniformLocation(program, "materialShininess"), materialShininess);  // Material shininess
 
     glUseProgram(0);
     loadGeometry();
-
 }
 
 void GeometryRender::loadGeometry(void)
@@ -95,19 +84,14 @@ void GeometryRender::loadGeometry(void)
     vertices.clear();
     indices.clear();
     normals.clear();
-    // Define vertices in array
+
     const auto& attrib = reader.GetAttrib();
     const auto& shapes = reader.GetShapes();
 
+    // load geometry into arrays for storage
     for (size_t i = 0; i < attrib.vertices.size(); i+=3) {
         vertices.push_back(Vec3(attrib.vertices[i], attrib.vertices[i + 1], attrib.vertices[i + 2]));
-        // std::cout << "Vertex: " 
-        //       << attrib.vertices[i] << ", " 
-        //       << attrib.vertices[i + 1] << ", " 
-        //       << attrib.vertices[i + 2] << std::endl;
-
     }
-
         normals.resize(vertices.size(), Vec3(0.0f, 0.0f, 0.0f));  // Set normals to zero
 
         for (const auto& shape : shapes) {
@@ -134,44 +118,29 @@ void GeometryRender::loadGeometry(void)
                 normals[idx1] = normals[idx1].normalize();
                 normals[idx2] = normals[idx2].normalize();
                 normals[idx3] = normals[idx3].normalize();
-
-            //     std::cout << "Normal: " 
-            //   << normals[i].x()
-            //   << normals[i].y()
-            //   << normals[i].z()
-            //   << std::endl
-            //   << std::endl;
             }
         }
 
-        //Normalize the normals
+        // normalize the normals
         for (auto& normal : normals) {
             normal = normal.normalize();
         }
 
-        // for (size_t i = 0; i < normals.size(); i++) {
-        //     std::cout << "Normal: " << normals[i].x() << " " << normals[i+1].y() << " " << normals[i+2].z() << " " << std::endl;
-        // }
-        
-    // }
-
     for (const auto& shape : shapes) {
         for (const auto& index : shape.mesh.indices) {
             indices.push_back(index.vertex_index);
-            // std::cout << "Index: " << index.vertex_index << std::endl;
         }
     }
 
     normalize();
+
 
     glUseProgram(program);
     glBindVertexArray(vao);
 
     calcProjectionMatrix();
 
-
-    // Texture test
-
+    // default texture set
     loadTexture("objFiles/earthMap.jpg");
 
     // Vertices
@@ -204,7 +173,6 @@ void GeometryRender::debugShader(void) const {
         glGetProgramInfoLog( program, logSize, nullptr, &(logMsg[0]) );
         std::cerr << "Shader info log: " << logMsg << std::endl;
     }
-
 }
 
 // Render object
@@ -214,14 +182,9 @@ void GeometryRender::display() {
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    // GLuint locModel = glGetUniformLocation(program, "M");
-    // glUniformMatrix4fv(locModel, 1, GL_TRUE, matModel);
-
-    // std::cout << "Camera Position: " << glm::to_string(cameraPosition) << std::endl;
-    // std::cout << "Target Position: " << glm::to_string(cameraPosition + pRef) << std::endl;
-    // std::cout << "Up Vector: " << glm::to_string(vUp) << std::endl;
-
     GLuint locView = glGetUniformLocation(program, "V");
+    
+    // set view matrix with cameraPosition, pRef, and vUp
     glUniformMatrix4fv(locView, 1, GL_TRUE, glm::value_ptr(glm::transpose(glm::lookAt(
         cameraPosition, // Camera position
         cameraPosition + pRef, // Target position
@@ -232,22 +195,15 @@ void GeometryRender::display() {
     glUniform3fv(glGetUniformLocation(program, "CameraPosition"), 1, glm::value_ptr(cameraPosition));
 
     // Values for Fragment Shader
-    GLuint lightColorLoc = glGetUniformLocation(program, "LightColor");
-    GLuint ambientColorLoc = glGetUniformLocation(program, "AmbientColor");
+    glUniform3fv(glGetUniformLocation(program, "LightColor"), 1, lightColor);  // Light color
+    glUniform3fv(glGetUniformLocation(program, "AmbientColor"), 1, ambientColor);  // Ambient color
 
-    GLuint materialAmbientLoc = glGetUniformLocation(program, "materialAmbient");
-    GLuint materialDiffuseLoc = glGetUniformLocation(program, "materialDiffuse");
-    GLuint materialSpecularLoc = glGetUniformLocation(program, "materialSpecular");
-    GLuint materialShininessLoc = glGetUniformLocation(program, "materialShininess");
+    glUniform3fv(glGetUniformLocation(program, "materialAmbient"), 1, materialAmbient);  // Material ambient
+    glUniform3fv(glGetUniformLocation(program, "materialDiffuse"), 1, materialDiffuse);  // Material diffuse
+    glUniform3fv(glGetUniformLocation(program, "materialSpecular"), 1, materialSpecular);  // Material specular
+    glUniform1f(glGetUniformLocation(program, "materialShininess"), materialShininess);  // Material shininess
 
-    glUniform3fv(lightColorLoc, 1, lightColor);  // Light color
-    glUniform3fv(ambientColorLoc, 1, ambientColor);  // Ambient color
-
-    glUniform3fv(materialAmbientLoc, 1, materialAmbient);  // Material ambient
-    glUniform3fv(materialDiffuseLoc, 1, materialDiffuse);  // Material diffuse
-    glUniform3fv(materialSpecularLoc, 1, materialSpecular);  // Material specular
-    glUniform1f(materialShininessLoc, materialShininess);  // Material shininess
-
+    // determines if texture is enabled (1) or disabled (0)
     if (useTexture) {
         glUniform1i(glGetUniformLocation(program, "enableTexture"), 1);
     }
@@ -256,7 +212,7 @@ void GeometryRender::display() {
     } 
 
     glUniform1i(glGetUniformLocation(program, "textureSampler"), 0);
-    glActiveTexture(GL_TEXTURE0);   // Activate texture unit 0
+    glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture);
 
     // Call OpenGL to draw the triangle
@@ -264,13 +220,14 @@ void GeometryRender::display() {
     // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
     // Not to be called in release...
-    debugShader();
+    // debugShader();
 
     glBindVertexArray(0);
     glUseProgram(0);
 
 }
 
+// used to update the model matrix
 void GeometryRender::updateMatrix(float x, float y, float angleX, float angleY, float scalar) {
     glUseProgram(program);
 
@@ -282,6 +239,7 @@ void GeometryRender::updateMatrix(float x, float y, float angleX, float angleY, 
     scalMat[5] *= scalar;
     scalMat[10] *= scalar;
 
+    // logic for rotation around x axis
     if (angleX != 0) {
         float radians = angleX * (M_PI / 180);
 
@@ -295,11 +253,13 @@ void GeometryRender::updateMatrix(float x, float y, float angleX, float angleY, 
         Mat4x4 tempRotMat;
         multiplyMatrices(rotMat, rodNewMat, tempRotMat);
 
+        // replaces elements of rotMat with ones of tempRotMat
         for (int i = 0; i < 16; ++i) {
             rotMat[i] = tempRotMat[i];
         }
     }
 
+    // logic for rotation around y axis
     if (angleY != 0) {
         float radians = angleY * (M_PI / 180);
 
@@ -321,8 +281,7 @@ void GeometryRender::updateMatrix(float x, float y, float angleX, float angleY, 
     multiplyMatrices(transMat, scalMat, tempMat); 
     multiplyMatrices(tempMat, rotMat, matModel);
 
-    // glUniform3fv(glGetUniformLocation(program, "LightPosition"), 1, glm::value_ptr(lightPosition));
-
+    // model matrix passed to buffer
     GLuint locModel;
     locModel = glGetUniformLocation(program,"M");
     glUniformMatrix4fv(locModel, 1, GL_TRUE, matModel);
@@ -353,15 +312,6 @@ void GeometryRender::printMatrix(Mat4x4 matrix) {
 
 void GeometryRender::passReader(tinyobj::ObjReader& objReaderInput) {
     reader = objReaderInput;
-    // const auto& attrib = reader.GetAttrib();
-    // const auto& shapes = reader.GetShapes();
-    // const auto& materials = reader.GetMaterials();
-
-    // // Output the number of vertices and shapes
-    // std::cout << "Number of vertices: " << attrib.vertices.size() / 3 << std::endl;
-    // std::cout << "Number of shapes: " << shapes.size() << std::endl;
-    // std::cout << "Number of materials: " << materials.size() << std::endl;
-
 }
 
 void GeometryRender::switchFile(std::string newFile) {
@@ -382,7 +332,6 @@ void GeometryRender::switchFile(std::string newFile) {
     resetMatrix(rotMat);
     resetMatrix(tempRotMat);
     resetMatrix(scalMat);
-
 
     loadGeometry();
     updateMatrix(0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
@@ -413,13 +362,6 @@ void GeometryRender::normalize() {
             zMax = vertices[i].values[2];
     }
 
-    // std::cout << xMin << std::endl;
-    // std::cout << xMax << std::endl;
-    // std::cout << yMax << std::endl;
-    // std::cout << yMin << std::endl;
-    // std::cout << zMax << std::endl;
-    // std::cout << zMin << std::endl;
-
     float xCenter = (xMin + xMax) / 2;
     float yCenter = (yMin + yMax) / 2;
     float zCenter = (zMin + zMax) / 2;
@@ -448,6 +390,7 @@ void GeometryRender::normalize() {
     }
 }
 
+// used to reset matrices to the identity matrix
 void GeometryRender::resetMatrix(Mat4x4& matrix) {
     matrix[0] = 1.0; matrix[1] = 0.0; matrix[2] = 0.0; matrix[3] = 0.0;
     matrix[4] = 0.0; matrix[5] = 1.0; matrix[6] = 0.0; matrix[7] = 0.0;
@@ -455,6 +398,8 @@ void GeometryRender::resetMatrix(Mat4x4& matrix) {
     matrix[12] = 0.0; matrix[13] = 0.0; matrix[14] = 0.0; matrix[15] = 1.0;
 }
 
+// calculates the projection matrix depending on what is 
+// selected in the gui
 void GeometryRender::calcProjectionMatrix() {
     glUseProgram(program);
 
@@ -469,11 +414,12 @@ void GeometryRender::calcProjectionMatrix() {
 
 
     if (proj_current_idx == 0) {
-        // Create the projection matrix using glm::perspective
+        // projection matrix using glm::perspective
         projectionMat = glm::perspective(glm::radians(fov), aspectRatio, nearPlane, far);
     }
 
     else {
+        // projection using calculations for parallel
         projectionMat = glm::ortho(-1.0f, 1.0f, -top, top, -far, far);
 
         float shearValue = obliqueScale * (1.0f/tan(obliqueAngleRad));
@@ -494,23 +440,12 @@ void GeometryRender::calcProjectionMatrix() {
 
 void GeometryRender::updateCamera(glm::vec3 direction) {
     pRef = direction;
-    
 }
 
 void GeometryRender::translateCamera(std::string charInput) {
     float camSpeed = 0.03f;
     if (charInput == "W") {
-    //     std::cout << "w pressed" << std::endl;
-    //     std::cout << cameraPosition.z << std::endl;
-    //     std::cout << pRef.x << std::endl;
-    //     std::cout << pRef.y << std::endl;
-    //     std::cout << pRef.z << std::endl;
         cameraPosition += camSpeed * pRef;
-    //     std::cout << cameraPosition.z << std::endl;
-    //     std::cout << std::endl;
-    //     std::cout << pRef.x << std::endl;
-    //     std::cout << pRef.y << std::endl;
-    //     std::cout << pRef.z << std::endl;
     }
     else if (charInput == "S") {
         cameraPosition -= camSpeed * pRef;
@@ -533,49 +468,41 @@ void GeometryRender::translateCamera(std::string charInput) {
 
 }
 
-
+// resets camera to basics, used when switching obj files
 void GeometryRender::resetCamera() {
     cameraPosition = glm::vec3(0.0f, 0.0f, 2.0f);
     pRef = glm::vec3(0.0f, 0.0f, -1.0f);
     vUp = glm::vec3(0.0f, 1.0f, 0.0f);
-
 }
 
+// function to load a new texture with specified textureFilepath
 void GeometryRender::loadTexture(std::string textureFilepath) {
 
-    glGenTextures(1, &texture); // Generate the texture ID
+    glGenTextures(1, &texture); // create texture ID and store into texture
 
-    glBindTexture(GL_TEXTURE_2D, texture); // Bind the texture for future operations
+    glBindTexture(GL_TEXTURE_2D, texture); // binds texture
 
-    // Set texture wrapping/filtering options
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);  // Wrap texture horizontally
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);  // Wrap texture vertically
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); // Minifying filter (use linear interpolation)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); // Magnifying filter (use linear interpolation)
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    // Load image data
+    // load image data
     int width, height, nrChannels;
-    unsigned char* data = stbi_load(textureFilepath.c_str(), &width, &height, &nrChannels, 0);  // Load the image using stb_image
+    unsigned char* imageData = stbi_load(textureFilepath.c_str(), &width, &height, &nrChannels, 0);  // stb_image to load image
 
-    if (data) {
-        GLenum format = (nrChannels == 4) ? GL_RGBA : GL_RGB;  // If the image has 4 channels (RGBA), use GL_RGBA, else GL_RGB
-        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);  // Create texture from image
-        glGenerateMipmap(GL_TEXTURE_2D);  // Generate mipmaps for the texture
-
-        // print width and height
-        std::cout << "Width: " << width << " Height: " << height << std::endl;
-
-        GLuint textureWidthLoc = glGetUniformLocation(program, "textureWidth");
-        glUniform1f(textureWidthLoc, static_cast<float>(width)); // Cast the width to float
-
-        GLuint textureHeightLoc = glGetUniformLocation(program, "textureHeight");
-        glUniform1f(textureHeightLoc, static_cast<float>(height)); // Cast the height to float
-
-
-    } else {
-        std::cerr << "Failed to load texture: " << std::endl;  // Handle error if texture loading fails
+    if (imageData) {
+        GLenum format = (nrChannels == 4) ? GL_RGBA : GL_RGB;
+        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, imageData);  // texture created 
+        glGenerateMipmap(GL_TEXTURE_2D);  // mipmaps generated
+        glUniform1f(glGetUniformLocation(program, "textureWidth"), static_cast<float>(width)); // cast width to float
+        glUniform1f(glGetUniformLocation(program, "textureHeight"), static_cast<float>(height)); // cast height to float
+    }
+    
+    else {
+        std::cerr << "Failed to load texture." << std::endl;  // on error
     }
 
-    stbi_image_free(data);
+    stbi_image_free(imageData);
 
 }

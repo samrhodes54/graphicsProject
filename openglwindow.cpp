@@ -276,7 +276,7 @@ void OpenGLWindow::mouseButtonCallback(GLFWwindow* window, int button, int actio
         {
             isMousePressed = true;
             firstMouseLoop = true;
-            std::cout << "Mouse Pressed: firstMouseLoop = " << firstMouseLoop << std::endl;
+            // std::cout << "Mouse Pressed: firstMouseLoop = " << firstMouseLoop << std::endl;
         }
         else if (action == GLFW_RELEASE)
         {
@@ -373,9 +373,6 @@ void OpenGLWindow::keyCallback(GLFWwindow* window, int key, int scancode, int ac
             else if (key == GLFW_KEY_D) {
                 translateCamera("D");
             }
-            // else if (key == GLFW_KEY_LEFT_SHIFT) {
-            //     isMousePressed = !isMousePressed;
-            // }
             else if (key == GLFW_KEY_ESCAPE) {
                 glfwSetWindowShouldClose(window, GL_TRUE);
         }

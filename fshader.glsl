@@ -27,27 +27,26 @@ main()
 
     vec3 viewDir = normalize(CameraPosition - FragPos);
 
-    // ambient component
+    // ambient
     vec3 ambient = materialAmbient * AmbientColor;
 
-    // diffuse component
+    // diffuse
     float diffuseIntensity = max(dot(norm, lightDir), 0.0);
     vec3 diffuse = diffuseIntensity * materialDiffuse * LightColor;
 
-    // Specular component
+    // specular
     vec3 reflectDir = reflect(-lightDir, norm);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), materialShininess);
     vec3 specular = spec * materialSpecular * LightColor;
 
     vec3 result = ambient + diffuse + specular;
 
+    // only compute with texture coordinates if enabled
     if (enableTexture == 1) {
         vec4 texColor = texture(textureSampler, TexCoord);
         result = result * texColor.rgb;
     }
 
+    // otherwise just use result
     fColor = vec4(result, 1.0);
-
-    //fColor = vec4(norm, 1.0);
-    //fColor = vec4( 0.0, 0.0, Normal.z, 1.0 );
 }

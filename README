@@ -1,0 +1,16 @@
+a couple of notes for my submission
+
+1. There is a little glitch that I have spent hours trying to figure out. The first
+    time that I load an object and hold down the right mouse button and turn it, 
+    the camera moves right and the object is off the screen to the left but it works
+    every time after that. 
+2. When make clean is called, "tiny_obj_loader.cc" is deleted from the directory and
+    and must be added back in. I also spent lots of time working on this but couldn't
+    figure out why the makefile was deleting it. I have put the entire file below in
+    case it gets deleted and won't make:
+
+
+'tiny_obj_loader.cc'
+
+#define TINYOBJLOADER_IMPLEMENTATION
+#include "tiny_obj_loader.h"

@@ -46,8 +46,6 @@ class glfwCallbackManager
 
         if(app) 
             app->mouse_callback(window, xpos, ypos);
-
-        // app->mouse_callback(window, xpos, ypos);
     }
 
 public:

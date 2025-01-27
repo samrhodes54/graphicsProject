@@ -17,10 +17,16 @@ uniform float radius = 0.5;
 void
 main()
 {
+    // clipping space
     gl_Position =  P * V * M * vec4(vPosition, 1.0);
+    
+    // world space
     FragPos = vec3(M * vec4(vPosition, 1.0));
+    
+    // normalize vertex normal
     Normal = normalize(mat3(M) * vNormal);
 
+    // position coordinates
     float x_s = vPosition.x;
     float y_s = vPosition.y;
     float z_s = vPosition.z;
@@ -29,17 +35,10 @@ main()
     y_s = y_s / radius;
     z_s = z_s / radius;
 
-    // Horizontal coordinate: atan on x and z to avoid mirroring
-    float s = atan(x_s, z_s) / (2.0 * Math_PI) + 0.5; // Wrap between 0 and 1
-
-    // Vertical coordinate: asin on y_s, and flip vertically by subtracting from 1
-    float t = asin(y_s) / Math_PI + 0.5;  // Wrap between 0 and 1
-    t = 1.0 - t; // Flip vertically (if needed)
-
-
-    // The final texture coordinates are the flipped ones
+    // spherical texture coordinates
+    float s = atan(x_s, z_s) / (2.0 * Math_PI) + 0.5;
+    float t = asin(y_s) / Math_PI + 0.5;
+    t = 1.0 - t; // flip coordinates
+    
     TexCoord = vec2(s, t);
-
-
-    //Normal = vNormal;
 }

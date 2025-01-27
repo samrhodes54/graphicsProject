@@ -13,7 +13,6 @@
 #include "glm/glm.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-//s#include <glm/gtx/string_cast.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
 typedef float Mat4x4[16];
@@ -34,6 +33,7 @@ public:
     void loadTexture(std::string textureFilepath);
 
 private:
+    // matrices for calculating model matrix
     Mat4x4 matModel = { 1.0, 0.0, 0.0, 0.0,
                         0.0, 1.0, 0.0, 0.0,
                         0.0, 0.0, 1.0, 0.0,
@@ -63,7 +63,6 @@ private:
     glm::mat4 projectionMat = glm::mat4(1.0f);
 
     int currentProjection = 0;
-
     
     tinyobj::ObjReader reader;
 
