@@ -59,7 +59,7 @@ public:
     float materialShininess = 1.0f;
 
     glm::vec3 lightPosition = glm::vec3(0.0f, 0.0f, 0.0f);
-    bool useTexture;
+    bool useTexture = 0;
 
 protected:
     bool checkOpenGLError() const;

@@ -248,16 +248,16 @@ void GeometryRender::display() {
     glUniform3fv(materialSpecularLoc, 1, materialSpecular);  // Material specular
     glUniform1f(materialShininessLoc, materialShininess);  // Material shininess
 
-    // glActiveTexture(GL_TEXTURE0);
-    // glBindTexture(GL_TEXTURE_2D, texture);
-    glUniform1i(glGetUniformLocation(program, "enableTexture"), 1);
+    if (useTexture) {
+        glUniform1i(glGetUniformLocation(program, "enableTexture"), 1);
+    }
+    else {
+        glUniform1i(glGetUniformLocation(program, "enableTexture"), 0);
+    } 
 
     glUniform1i(glGetUniformLocation(program, "textureSampler"), 0);
     glActiveTexture(GL_TEXTURE0);   // Activate texture unit 0
     glBindTexture(GL_TEXTURE_2D, texture);
-
-
-    
 
     // Call OpenGL to draw the triangle
     glDrawElements(GL_TRIANGLES, static_cast<int>(indices.size()), GL_UNSIGNED_INT, BUFFER_OFFSET(0));

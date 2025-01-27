@@ -76,7 +76,7 @@ OpenGLWindow::DrawGui()
         ImGui::Text("Texture file: %s", textureFileName.c_str());
         if (ImGui::Button("Open Texture File"))
             textureDialog.OpenDialog("ChooseFileDlgKey", "Choose Texture File",
-            	                     ".jpg,.bmp,.dds,.hdr,.pic,.png,.psd,.tga", ".");
+            	                     ".jpg,.bmp,.dds,.hdr,.pic,.png,.psd,.tga", "./objFiles/");
         
         if (textureDialog.Display("ChooseFileDlgKey")) {
             if (textureDialog.IsOk() == true) {

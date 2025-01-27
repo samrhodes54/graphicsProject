@@ -41,8 +41,10 @@ main()
 
     vec3 result = ambient + diffuse + specular;
 
-    vec4 texColor = texture(textureSampler, TexCoord);
-    result = texColor.rgb;
+    if (enableTexture == 1) {
+        vec4 texColor = texture(textureSampler, TexCoord);
+        result = result * texColor.rgb;
+    }
 
     fColor = vec4(result, 1.0);
 
