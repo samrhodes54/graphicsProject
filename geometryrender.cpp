@@ -8,7 +8,7 @@
 #include "geometryrender.h"
 
 #define STB_IMAGE_IMPLEMENTATION
-#include "lib/ImGuiFileDialog/stb/stb_image.h"
+#include "stb_image.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -108,15 +108,6 @@ void GeometryRender::loadGeometry(void)
 
     }
 
-    // if (!attrib.normals.empty()) {
-    //     for (size_t i = 0; i < attrib.normals.size(); i+=3) {
-    //         normals.push_back(Vec3(attrib.normals[i], attrib.normals[i+1], attrib.normals[i+2]));
-    //         std::cout << "Normal: " 
-    //           << attrib.normals[i] << ", " 
-    //           << attrib.normals[i + 1] << ", " 
-    //           << attrib.normals[i + 2] << std::endl;
-    //     }
-    // } else {
         normals.resize(vertices.size(), Vec3(0.0f, 0.0f, 0.0f));  // Set normals to zero
 
         for (const auto& shape : shapes) {
@@ -177,6 +168,11 @@ void GeometryRender::loadGeometry(void)
     glBindVertexArray(vao);
 
     calcProjectionMatrix();
+
+
+    // Texture test
+
+    loadTexture("objFiles/earthMap.jpg");
 
     // Vertices
     glBindBuffer(GL_ARRAY_BUFFER, vBuffer);
@@ -252,9 +248,14 @@ void GeometryRender::display() {
     glUniform3fv(materialSpecularLoc, 1, materialSpecular);  // Material specular
     glUniform1f(materialShininessLoc, materialShininess);  // Material shininess
 
-    glActiveTexture(GL_TEXTURE0);
+    // glActiveTexture(GL_TEXTURE0);
+    // glBindTexture(GL_TEXTURE_2D, texture);
+    glUniform1i(glGetUniformLocation(program, "enableTexture"), 1);
+
+    glUniform1i(glGetUniformLocation(program, "textureSampler"), 0);
+    glActiveTexture(GL_TEXTURE0);   // Activate texture unit 0
     glBindTexture(GL_TEXTURE_2D, texture);
-    glUniform1i(glGetUniformLocation(program, "texture1"), 0);
+
 
     
 
@@ -317,7 +318,7 @@ void GeometryRender::updateMatrix(float x, float y, float angleX, float angleY, 
         }
     }
 
-    multiplyMatrices(transMat, scalMat, tempMat);  // Scale matrix first (if you want to scale)
+    multiplyMatrices(transMat, scalMat, tempMat); 
     multiplyMatrices(tempMat, rotMat, matModel);
 
     // glUniform3fv(glGetUniformLocation(program, "LightPosition"), 1, glm::value_ptr(lightPosition));
@@ -540,27 +541,41 @@ void GeometryRender::resetCamera() {
 
 }
 
-void GeometryRender::loadTexture() {
+void GeometryRender::loadTexture(std::string textureFilepath) {
 
-    unsigned int texture;
-    glGenTextures(1, &texture);
-    glBindTexture(GL_TEXTURE_2D, texture);
-    // set the texture wrapping/filtering options (on the currently bound texture object)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);	
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    // load and generate the texture
+    glGenTextures(1, &texture); // Generate the texture ID
+
+    glBindTexture(GL_TEXTURE_2D, texture); // Bind the texture for future operations
+
+    // Set texture wrapping/filtering options
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);  // Wrap texture horizontally
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);  // Wrap texture vertically
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); // Minifying filter (use linear interpolation)
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); // Magnifying filter (use linear interpolation)
+
+    // Load image data
     int width, height, nrChannels;
-    unsigned char *data = stbi_load("objFiles/metal.png", &width, &height, &nrChannels, 0);
-    if (data)
-    {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-        glGenerateMipmap(GL_TEXTURE_2D);
+    unsigned char* data = stbi_load(textureFilepath.c_str(), &width, &height, &nrChannels, 0);  // Load the image using stb_image
+
+    if (data) {
+        GLenum format = (nrChannels == 4) ? GL_RGBA : GL_RGB;  // If the image has 4 channels (RGBA), use GL_RGBA, else GL_RGB
+        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);  // Create texture from image
+        glGenerateMipmap(GL_TEXTURE_2D);  // Generate mipmaps for the texture
+
+        // print width and height
+        std::cout << "Width: " << width << " Height: " << height << std::endl;
+
+        GLuint textureWidthLoc = glGetUniformLocation(program, "textureWidth");
+        glUniform1f(textureWidthLoc, static_cast<float>(width)); // Cast the width to float
+
+        GLuint textureHeightLoc = glGetUniformLocation(program, "textureHeight");
+        glUniform1f(textureHeightLoc, static_cast<float>(height)); // Cast the height to float
+
+
+    } else {
+        std::cerr << "Failed to load texture: " << std::endl;  // Handle error if texture loading fails
     }
-    else
-    {
-        std::cout << "Failed to load texture" << std::endl;
-    }
+
     stbi_image_free(data);
+
 }

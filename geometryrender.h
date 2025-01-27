@@ -31,7 +31,7 @@ public:
     void passReader(tinyobj::ObjReader& objReaderInput);
     void switchFile(std::string newFile);
     void resetMatrix(Mat4x4& matrix);
-    void loadTexture();
+    void loadTexture(std::string textureFilepath);
 
 private:
     Mat4x4 matModel = { 1.0, 0.0, 0.0, 0.0,
@@ -71,7 +71,7 @@ private:
     glm::vec3 cameraPosition = glm::vec3(0.0f, 0.0f, 2.0f);
     glm::vec3 pRef = glm::vec3(0.0f, 0.0f, -1.0f);
     glm::vec3 vUp = glm::vec3(0.0f, 1.0f, 0.0f);
-    float yaw = -90.0f;
+    float yaw = 0.0f;
     float pitch = 0.0f;
 
     // OpenGL buffers

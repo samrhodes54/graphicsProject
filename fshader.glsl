@@ -6,6 +6,7 @@ uniform vec3 LightPosition;
 uniform vec3 CameraPosition;
 uniform vec3 LightColor;
 uniform vec3 AmbientColor;
+uniform int enableTexture;
 
 out vec4  fColor;
 
@@ -13,6 +14,9 @@ uniform vec3 materialAmbient;
 uniform vec3 materialDiffuse;
 uniform vec3 materialSpecular;
 uniform float materialShininess;
+
+uniform sampler2D textureSampler;
+in vec2 TexCoord;
 
 void
 main()
@@ -36,6 +40,9 @@ main()
     vec3 specular = spec * materialSpecular * LightColor;
 
     vec3 result = ambient + diffuse + specular;
+
+    vec4 texColor = texture(textureSampler, TexCoord);
+    result = texColor.rgb;
 
     fColor = vec4(result, 1.0);
 

@@ -38,6 +38,9 @@ public:
     virtual void mouseButtonCallback(GLFWwindow* window, int button, int action, int mods);
     virtual void mouse_callback(GLFWwindow* window, double xpos, double ypos);
     virtual void resetCamera() = 0;
+    virtual void loadTexture(std::string textureFilepath) = 0;
+    void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
+    void mouseCallback(GLFWwindow* window, double xpos, double ypos);
 
     void start();
     virtual void initialize() = 0;

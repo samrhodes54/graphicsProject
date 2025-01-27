@@ -83,6 +83,7 @@ OpenGLWindow::DrawGui()
                 textureFileName = textureDialog.GetCurrentFileName();
                 textureFilePath = textureDialog.GetCurrentPath();
                 cout << "Texture file: " << textureFileName << endl << "Path: " << textureFilePath << endl;
+                loadTexture("objFiles/" + textureFileName);
             } else {
                 // Return a message to the user if the file could not be opened
             }
